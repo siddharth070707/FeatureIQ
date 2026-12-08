@@ -1,0 +1,5 @@
+# Copy to database/db.properties (gitignored) and populate valid MySQL credentials,
+# or export FEATUREIQ_DB_URL, FEATUREIQ_DB_USER, and FEATUREIQ_DB_PASSWORD.
+db.url=jdbc:mysql://localhost:3306/featureiq?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=featureiq_user
+db.password=REPLACE_WITH_SECURE_PASSWORD

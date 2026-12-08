@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860" width="1440" height="860" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="seqArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/>
+    </marker>
+    <marker id="retArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="860" fill="#FFFFFF"/>
+
+  <text x="720" y="44" text-anchor="middle" font-size="25" font-weight="bold" fill="#0F172A">
+    FeatureIQ — Java RMI Client-Server Interaction Sequence Diagram
+  </text>
+  <text x="720" y="70" text-anchor="middle" font-size="14.5" fill="#475569">
+    Non-Blocking SwingWorker RMI Polling, Producer-Consumer DSP Pipeline &amp; Transactional JDBC Persistence
+  </text>
+
+  <!-- Lifelines -->
+  <!-- 1: Swing Dashboard -->
+  <rect x="55" y="100" width="230" height="58" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>
+  <text x="170" y="125" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">Swing Dashboard</text>
+  <text x="170" y="146" text-anchor="middle" font-size="12.5" fill="#0369A1">FeatureIQDashboardFrame</text>
+  <line x1="170" y1="158" x2="170" y2="800" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+  <!-- 2: RMI Registry -->
+  <rect x="335" y="100" width="210" height="58" rx="8" fill="#F1F5F9" stroke="#334155" stroke-width="2.2"/>
+  <text x="440" y="125" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">RMI Registry</text>
+  <text x="440" y="146" text-anchor="middle" font-size="12.5" fill="#475569">LocateRegistry (1099)</text>
+  <line x1="440" y1="158" x2="440" y2="800" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+  <!-- 3: FeatureIQServiceImpl -->
+  <rect x="595" y="100" width="250" height="58" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.2"/>
+  <text x="720" y="125" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">RMI Remote Service</text>
+  <text x="720" y="146" text-anchor="middle" font-size="12.5" fill="#0F766E">FeatureIQServiceImpl</text>
+  <line x1="720" y1="158" x2="720" y2="800" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+  <!-- 4: DSP & Queue Worker -->
+  <rect x="895" y="100" width="220" height="58" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
+  <text x="1005" y="125" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">Queue &amp; DSP Engine</text>
+  <text x="1005" y="146" text-anchor="middle" font-size="12.5" fill="#1D4ED8">Worker + Classifier</text>
+  <line x1="1005" y1="158" x2="1005" y2="800" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+  <!-- 5: MySqlWaveformRepository -->
+  <rect x="1165" y="100" width="220" height="58" rx="8" fill="#FAF5FF" stroke="#7E22CE" stroke-width="2.2"/>
+  <text x="1275" y="125" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">MySQL Repository</text>
+  <text x="1275" y="146" text-anchor="middle" font-size="12.5" fill="#7E22CE">JDBC (featureiq DB)</text>
+  <line x1="1275" y1="158" x2="1275" y2="800" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+  <!-- Step 1: Startup bind & hydrate -->
+  <line x1="720" y1="190" x2="1275" y2="190" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="997" y="182" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">findRecentAnomalies(200) &amp; countTotalFrames()</text>
+
+  <line x1="720" y1="224" x2="442" y2="224" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="580" y="216" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">rebind("FeatureIQService", impl)</text>
+
+  <!-- Step 2: Client Lookup -->
+  <line x1="170" y1="264" x2="438" y2="264" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="304" y="256" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">lookup("FeatureIQService") [SwingWorker]</text>
+
+  <line x1="438" y1="296" x2="172" y2="296" stroke="#0F766E" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#retArrow)"/>
+  <text x="304" y="288" text-anchor="middle" font-size="13" fill="#0F766E">FeatureIQService Remote Stub</text>
+
+  <!-- Step 3: List Datasets & Start Replay/Live -->
+  <line x1="170" y1="336" x2="718" y2="336" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="444" y="328" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">listAvailableDatasets(pipelineType) / listSerialPorts()</text>
+
+  <line x1="170" y1="376" x2="718" y2="376" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="444" y="368" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">startRecordedReplay(mode, dataset) or startLiveAcquisition(port)</text>
+
+  <line x1="720" y1="412" x2="1273" y2="412" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="997" y="404" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">registerDevice() + createSession(sessionId, origin)</text>
+
+  <!-- Loop Frame: Continuous Processing -->
+  <rect x="550" y="438" width="790" height="176" rx="10" fill="#F8FAFC" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="8,4"/>
+  <rect x="550" y="438" width="270" height="28" rx="6" fill="#1D4ED8"/>
+  <text x="685" y="457" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">LOOP: Per 512-Sample Frame</text>
+
+  <line x1="720" y1="488" x2="1003" y2="488" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="862" y="480" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">enqueue(WaveformSampleFrame)</text>
+
+  <rect x="995" y="496" width="20" height="62" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+  <text x="1025" y="518" font-size="12.5" font-weight="bold" fill="#1E40AF">1. CircularBuffer.appendAll()</text>
+  <text x="1025" y="536" font-size="12.5" font-weight="bold" fill="#1E40AF">2. FFT + Extract 16 Features</text>
+  <text x="1025" y="554" font-size="12.5" font-weight="bold" fill="#1E40AF">3. Classify + AnomalyDetector</text>
+
+  <line x1="1005" y1="590" x2="1273" y2="590" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="1139" y="582" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">saveAnalysisRecord(tx commit)</text>
+
+  <!-- Loop Frame: Swing 180ms Polling -->
+  <rect x="80" y="636" width="1260" height="148" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="2" stroke-dasharray="8,4"/>
+  <rect x="80" y="636" width="320" height="28" rx="6" fill="#0284C7"/>
+  <text x="240" y="655" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">LOOP: Every 180ms (SwingWorker)</text>
+
+  <line x1="170" y1="688" x2="718" y2="688" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="444" y="680" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">getStatus(), getCircularBufferSnapshot(1024), getRecentRecords(25)</text>
+
+  <line x1="170" y1="724" x2="718" y2="724" stroke="#1E293B" stroke-width="2" marker-end="url(#seqArrow)"/>
+  <text x="444" y="716" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">getPrioritizedAnomalies(30), queryDatabaseHistory(30)</text>
+
+  <line x1="720" y1="744" x2="1273" y2="744" stroke="#1E293B" stroke-width="1.8" marker-end="url(#seqArrow)"/>
+  <text x="997" y="737" text-anchor="middle" font-size="12.5" fill="#475569">SELECT JOIN waveform_features &amp; classification_results</text>
+
+  <line x1="718" y1="766" x2="172" y2="766" stroke="#0F766E" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#retArrow)"/>
+  <text x="444" y="759" text-anchor="middle" font-size="13" fill="#0F766E">Serializable DTOs -&gt; Swing EDT updates Graphs, KPIs &amp; Tables</text>
+</svg>

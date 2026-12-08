@@ -1,0 +1,16 @@
+.git/
+target/
+java-core/target/
+dashboard/target/
+demo-center/target/
+edge-ai/.venv/
+edge-ai/__pycache__/
+firmware/build/
+database/db.properties
+.env
+*.log
+*.tar.gz
+datasets/acoustic/*.wav
+datasets/seismic/*.csv
+!datasets/acoustic/replay/
+!datasets/seismic/replay/

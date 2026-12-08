@@ -1,0 +1,154 @@
+{
+  "acoustic": {
+    "pipeline": "ACOUSTIC",
+    "model_name": "AcousticDecisionTree_ESC50_v1",
+    "train_frames": 7151,
+    "test_frames": 4630,
+    "tree_depth": 6,
+    "num_leaves": 46,
+    "labels": [
+      "AMBIENT_NOISE",
+      "IMPULSIVE_EVENT",
+      "MACHINERY_HUM",
+      "TONAL_ALARM"
+    ],
+    "accuracy": 0.6138228941684665,
+    "clip_level_majority_accuracy": 0.5625,
+    "weighted_precision": 0.6388385487270581,
+    "weighted_recall": 0.6138228941684665,
+    "weighted_f1": 0.6184129563804416,
+    "confusion_matrix": [
+      [
+        778,
+        32,
+        438,
+        0
+      ],
+      [
+        172,
+        708,
+        78,
+        44
+      ],
+      [
+        448,
+        86,
+        556,
+        47
+      ],
+      [
+        3,
+        426,
+        14,
+        800
+      ]
+    ],
+    "classification_report": {
+      "AMBIENT_NOISE": {
+        "precision": 0.5553176302640971,
+        "recall": 0.6233974358974359,
+        "f1-score": 0.5873914684786712,
+        "support": 1248.0
+      },
+      "IMPULSIVE_EVENT": {
+        "precision": 0.5654952076677316,
+        "recall": 0.7065868263473054,
+        "f1-score": 0.6282165039929015,
+        "support": 1002.0
+      },
+      "MACHINERY_HUM": {
+        "precision": 0.5119705340699816,
+        "recall": 0.4890061565523307,
+        "f1-score": 0.5002249212775528,
+        "support": 1137.0
+      },
+      "TONAL_ALARM": {
+        "precision": 0.8978675645342312,
+        "recall": 0.6436041834271923,
+        "f1-score": 0.7497656982193065,
+        "support": 1243.0
+      },
+      "accuracy": 0.6138228941684665,
+      "macro avg": {
+        "precision": 0.6326627341340104,
+        "recall": 0.6156486505560661,
+        "f1-score": 0.616399647992108,
+        "support": 4630.0
+      },
+      "weighted avg": {
+        "precision": 0.6388385487270581,
+        "recall": 0.6138228941684665,
+        "f1-score": 0.6184129563804416,
+        "support": 4630.0
+      }
+    }
+  },
+  "seismic": {
+    "pipeline": "SEISMIC",
+    "model_name": "SeismicDecisionTree_EarthScope_v1",
+    "train_frames": 249,
+    "test_frames": 313,
+    "tree_depth": 5,
+    "num_leaves": 10,
+    "labels": [
+      "QUIET_BACKGROUND",
+      "SEISMIC_BODY_ARRIVAL",
+      "SURFACE_WAVE_CODA"
+    ],
+    "accuracy": 0.5431309904153354,
+    "clip_level_majority_accuracy": null,
+    "weighted_precision": 0.5800758697392376,
+    "weighted_recall": 0.5431309904153354,
+    "weighted_f1": 0.5179523566615145,
+    "confusion_matrix": [
+      [
+        79,
+        0,
+        2
+      ],
+      [
+        24,
+        28,
+        40
+      ],
+      [
+        61,
+        16,
+        63
+      ]
+    ],
+    "classification_report": {
+      "QUIET_BACKGROUND": {
+        "precision": 0.4817073170731707,
+        "recall": 0.9753086419753086,
+        "f1-score": 0.6448979591836734,
+        "support": 81.0
+      },
+      "SEISMIC_BODY_ARRIVAL": {
+        "precision": 0.6363636363636364,
+        "recall": 0.30434782608695654,
+        "f1-score": 0.4117647058823529,
+        "support": 92.0
+      },
+      "SURFACE_WAVE_CODA": {
+        "precision": 0.6,
+        "recall": 0.45,
+        "f1-score": 0.5142857142857142,
+        "support": 140.0
+      },
+      "accuracy": 0.5431309904153354,
+      "macro avg": {
+        "precision": 0.5726903178122691,
+        "recall": 0.576552156020755,
+        "f1-score": 0.5236494597839135,
+        "support": 313.0
+      },
+      "weighted avg": {
+        "precision": 0.5800758697392376,
+        "recall": 0.5431309904153354,
+        "f1-score": 0.5179523566615145,
+        "support": 313.0
+      }
+    }
+  }
+}

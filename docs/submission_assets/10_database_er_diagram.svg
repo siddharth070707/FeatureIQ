@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 980" width="1560" height="980" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1560" height="980" fill="#FFFFFF"/>
+
+  <text x="780" y="44" text-anchor="middle" font-size="26" font-weight="bold" fill="#0F172A">
+    FeatureIQ — MySQL Database Entity-Relationship (ER) Diagram
+  </text>
+  <text x="780" y="72" text-anchor="middle" font-size="15" fill="#475569">
+    Schema: featureiq (InnoDB, UTF8MB4) — 5 Normalized Tables with Primary Keys, Foreign Keys &amp; Indexes
+  </text>
+
+  <!-- Table 1: devices -->
+  <rect x="60" y="120" width="380" height="220" rx="10" fill="#F8FAFC" stroke="#0F766E" stroke-width="2.5"/>
+  <rect x="60" y="120" width="380" height="44" rx="10" fill="#0F766E"/>
+  <rect x="60" y="150" width="380" height="14" fill="#0F766E"/>
+  <text x="250" y="149" text-anchor="middle" font-size="18" font-weight="bold" fill="#FFFFFF">devices</text>
+  <text x="80" y="190" font-size="14" font-weight="bold" fill="#B45309">PK  device_id : VARCHAR(64)</text>
+  <text x="80" y="216" font-size="14" fill="#1E293B">    device_name : VARCHAR(128)</text>
+  <text x="80" y="242" font-size="14" fill="#1E293B">    hardware_model : VARCHAR(64)</text>
+  <text x="80" y="268" font-size="14" fill="#1E293B">    firmware_version : VARCHAR(32)</text>
+  <text x="80" y="294" font-size="14" fill="#475569">    registered_at : TIMESTAMP</text>
+  <text x="80" y="320" font-size="14" fill="#475569">    last_seen_at : TIMESTAMP</text>
+
+  <!-- Table 2: waveform_sessions -->
+  <rect x="570" y="110" width="440" height="260" rx="10" fill="#F8FAFC" stroke="#1D4ED8" stroke-width="2.5"/>
+  <rect x="570" y="110" width="440" height="44" rx="10" fill="#1D4ED8"/>
+  <rect x="570" y="140" width="440" height="14" fill="#1D4ED8"/>
+  <text x="790" y="139" text-anchor="middle" font-size="18" font-weight="bold" fill="#FFFFFF">waveform_sessions</text>
+  <text x="590" y="180" font-size="14" font-weight="bold" fill="#B45309">PK  session_id : VARCHAR(64)</text>
+  <text x="590" y="206" font-size="14" font-weight="bold" fill="#1D4ED8">FK  device_id : VARCHAR(64)  [IDX]</text>
+  <text x="590" y="232" font-size="14" fill="#1E293B">    pipeline_type : ENUM('ACOUSTIC','SEISMIC')</text>
+  <text x="590" y="258" font-size="14" fill="#1E293B">    data_origin : ENUM('LIVE_HARDWARE',...)</text>
+  <text x="590" y="284" font-size="14" fill="#1E293B">    sample_rate_hz : DOUBLE</text>
+  <text x="590" y="310" font-size="14" fill="#1E293B">    source_name : VARCHAR(255)</text>
+  <text x="590" y="336" font-size="14" fill="#475569">    started_at : TIMESTAMP</text>
+  <text x="590" y="358" font-size="14" fill="#475569">    ended_at : TIMESTAMP NULL</text>
+
+  <!-- Table 3: waveform_features -->
+  <rect x="530" y="450" width="520" height="480" rx="10" fill="#F8FAFC" stroke="#334155" stroke-width="2.5"/>
+  <rect x="530" y="450" width="520" height="44" rx="10" fill="#334155"/>
+  <rect x="530" y="480" width="520" height="14" fill="#334155"/>
+  <text x="790" y="479" text-anchor="middle" font-size="18" font-weight="bold" fill="#FFFFFF">waveform_features</text>
+  <text x="550" y="520" font-size="14" font-weight="bold" fill="#B45309">PK  frame_id : VARCHAR(64)</text>
+  <text x="550" y="544" font-size="14" font-weight="bold" fill="#1D4ED8">FK  session_id : VARCHAR(64)  [IDX(session_id, captured_at)]</text>
+  <text x="550" y="568" font-size="13.5" fill="#1E293B">    sequence_number : BIGINT  |  captured_at : TIMESTAMP(3)</text>
+  <text x="550" y="592" font-size="13.5" fill="#1E293B">    sample_rate_hz : DOUBLE   |  sample_count : INT</text>
+  <text x="550" y="618" font-size="13.5" fill="#1E293B">    mean_val : DOUBLE         |  rms_amplitude : DOUBLE</text>
+  <text x="550" y="642" font-size="13.5" fill="#1E293B">    peak_amplitude : DOUBLE   |  variance_val : DOUBLE</text>
+  <text x="550" y="666" font-size="13.5" fill="#1E293B">    std_deviation : DOUBLE    |  zero_crossing_rate : DOUBLE</text>
+  <text x="550" y="690" font-size="13.5" fill="#1E293B">    crest_factor : DOUBLE</text>
+  <text x="550" y="716" font-size="13.5" fill="#1E293B">    dominant_frequency_hz : DOUBLE [IDX] | dominant_magnitude : DOUBLE</text>
+  <text x="550" y="742" font-size="13.5" fill="#1E293B">    spectral_centroid_hz : DOUBLE        | spectral_bandwidth_hz : DOUBLE</text>
+  <text x="550" y="768" font-size="13.5" fill="#1E293B">    spectral_energy : DOUBLE</text>
+  <text x="550" y="794" font-size="13.5" fill="#1E293B">    band_energy_low_ratio : DOUBLE       | band_energy_mid_ratio : DOUBLE</text>
+  <text x="550" y="820" font-size="13.5" fill="#1E293B">    band_energy_high_ratio : DOUBLE      | active_segment_ratio : DOUBLE</text>
+  <text x="550" y="864" font-size="13" font-style="italic" fill="#475569">ON DELETE CASCADE / ON UPDATE CASCADE from waveform_sessions</text>
+
+  <!-- Table 4: classification_results -->
+  <rect x="1120" y="450" width="390" height="310" rx="10" fill="#F8FAFC" stroke="#0284C7" stroke-width="2.5"/>
+  <rect x="1120" y="450" width="390" height="44" rx="10" fill="#0284C7"/>
+  <rect x="1120" y="480" width="390" height="14" fill="#0284C7"/>
+  <text x="1315" y="479" text-anchor="middle" font-size="18" font-weight="bold" fill="#FFFFFF">classification_results</text>
+  <text x="1140" y="520" font-size="14" font-weight="bold" fill="#B45309">PK  result_id : BIGINT AUTO_INCREMENT</text>
+  <text x="1140" y="546" font-size="14" font-weight="bold" fill="#1D4ED8">FK  frame_id : VARCHAR(64) [UNIQUE]</text>
+  <text x="1140" y="572" font-size="14" font-weight="bold" fill="#1D4ED8">FK  session_id : VARCHAR(64) [IDX]</text>
+  <text x="1140" y="598" font-size="14" fill="#1E293B">    pipeline_type : ENUM('ACOUSTIC','SEISMIC')</text>
+  <text x="1140" y="624" font-size="14" fill="#1E293B">    data_origin : ENUM(...)</text>
+  <text x="1140" y="650" font-size="14" fill="#1E293B">    predicted_label : VARCHAR(64) [IDX]</text>
+  <text x="1140" y="676" font-size="14" fill="#1E293B">    confidence : DOUBLE NULL</text>
+  <text x="1140" y="702" font-size="14" fill="#1E293B">    model_name : VARCHAR(128)</text>
+  <text x="1140" y="728" font-size="14" fill="#1E293B">    model_source : VARCHAR(64)</text>
+  <text x="1140" y="750" font-size="13.5" fill="#475569">    classified_at : TIMESTAMP(3)</text>
+
+  <!-- Table 5: anomaly_events -->
+  <rect x="40" y="450" width="430" height="390" rx="10" fill="#F8FAFC" stroke="#DC2626" stroke-width="2.5"/>
+  <rect x="40" y="450" width="430" height="44" rx="10" fill="#DC2626"/>
+  <rect x="40" y="480" width="430" height="14" fill="#DC2626"/>
+  <text x="255" y="479" text-anchor="middle" font-size="18" font-weight="bold" fill="#FFFFFF">anomaly_events</text>
+  <text x="60" y="520" font-size="14" font-weight="bold" fill="#B45309">PK  event_id : VARCHAR(64)</text>
+  <text x="60" y="546" font-size="14" font-weight="bold" fill="#1D4ED8">FK  frame_id : VARCHAR(64)</text>
+  <text x="60" y="572" font-size="14" font-weight="bold" fill="#1D4ED8">FK  session_id : VARCHAR(64) [IDX]</text>
+  <text x="60" y="598" font-size="14" font-weight="bold" fill="#1D4ED8">FK  device_id : VARCHAR(64)</text>
+  <text x="60" y="624" font-size="14" fill="#1E293B">    pipeline_type : ENUM('ACOUSTIC','SEISMIC')</text>
+  <text x="60" y="650" font-size="14" fill="#1E293B">    data_origin : ENUM(...)</text>
+  <text x="60" y="676" font-size="14" fill="#1E293B">    severity : ENUM('LOW','MED','HIGH','CRIT') [IDX]</text>
+  <text x="60" y="702" font-size="14" fill="#1E293B">    severity_score : DOUBLE</text>
+  <text x="60" y="728" font-size="14" fill="#1E293B">    anomaly_type : VARCHAR(64)</text>
+  <text x="60" y="754" font-size="14" fill="#1E293B">    description : VARCHAR(512)</text>
+  <text x="60" y="780" font-size="14" fill="#1E293B">    metric_value : DOUBLE | threshold_value : DOUBLE</text>
+  <text x="60" y="806" font-size="13.5" fill="#475569">    detected_at : TIMESTAMP(3)</text>
+
+  <!-- Relationships -->
+  <!-- devices 1 -> N waveform_sessions -->
+  <line x1="440" y1="220" x2="570" y2="220" stroke="#0F766E" stroke-width="2.8"/>
+  <text x="455" y="210" font-size="15" font-weight="bold" fill="#0F766E">1</text>
+  <text x="546" y="210" font-size="15" font-weight="bold" fill="#0F766E">N</text>
+  <text x="505" y="240" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#334155">owns</text>
+
+  <!-- devices 1 -> N anomaly_events -->
+  <line x1="250" y1="340" x2="250" y2="450" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="260" y="362" font-size="15" font-weight="bold" fill="#DC2626">1</text>
+  <text x="260" y="440" font-size="15" font-weight="bold" fill="#DC2626">N</text>
+  <text x="295" y="400" font-size="12.5" font-weight="bold" fill="#334155">reports</text>
+
+  <!-- waveform_sessions 1 -> N waveform_features -->
+  <line x1="790" y1="370" x2="790" y2="450" stroke="#1D4ED8" stroke-width="2.8"/>
+  <text x="802" y="392" font-size="15" font-weight="bold" fill="#1D4ED8">1</text>
+  <text x="802" y="440" font-size="15" font-weight="bold" fill="#1D4ED8">N</text>
+  <text x="845" y="416" font-size="12.5" font-weight="bold" fill="#334155">contains</text>
+
+  <!-- waveform_sessions 1 -> N classification_results -->
+  <polyline points="1010,240 1315,240 1315,450" fill="none" stroke="#0284C7" stroke-width="2.5"/>
+  <text x="1024" y="230" font-size="15" font-weight="bold" fill="#0284C7">1</text>
+  <text x="1325" y="440" font-size="15" font-weight="bold" fill="#0284C7">N</text>
+  <text x="1180" y="230" font-size="12.5" font-weight="bold" fill="#334155">aggregates</text>
+
+  <!-- waveform_sessions 1 -> N anomaly_events -->
+  <polyline points="570,290 500,290 500,566 470,566" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="6,4"/>
+  <text x="550" y="282" font-size="14" font-weight="bold" fill="#DC2626">1</text>
+  <text x="478" y="558" font-size="14" font-weight="bold" fill="#DC2626">N</text>
+
+  <!-- waveform_features 1 -> 1 classification_results -->
+  <line x1="1050" y1="546" x2="1120" y2="546" stroke="#0284C7" stroke-width="2.8"/>
+  <text x="1062" y="536" font-size="15" font-weight="bold" fill="#0284C7">1</text>
+  <text x="1102" y="536" font-size="15" font-weight="bold" fill="#0284C7">1</text>
+
+  <!-- waveform_features 1 -> N anomaly_events -->
+  <line x1="530" y1="620" x2="470" y2="620" stroke="#DC2626" stroke-width="2.8"/>
+  <text x="514" y="610" font-size="15" font-weight="bold" fill="#DC2626">1</text>
+  <text x="478" y="610" font-size="15" font-weight="bold" fill="#DC2626">N</text>
+</svg>

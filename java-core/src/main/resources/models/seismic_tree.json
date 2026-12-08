@@ -1,0 +1,177 @@
+{
+  "model_name": "SeismicDecisionTree_EarthScope_v1",
+  "pipeline": "SEISMIC",
+  "feature_names": [
+    "rms_amplitude",
+    "peak_amplitude",
+    "std_deviation",
+    "zero_crossing_rate",
+    "crest_factor",
+    "dominant_frequency_hz",
+    "spectral_centroid_hz",
+    "spectral_bandwidth_hz",
+    "band_energy_low_ratio",
+    "band_energy_high_ratio"
+  ],
+  "classes": [
+    "QUIET_BACKGROUND",
+    "SEISMIC_BODY_ARRIVAL",
+    "SURFACE_WAVE_CODA"
+  ],
+  "max_depth": 5,
+  "num_leaves": 10,
+  "tree": {
+    "leaf": false,
+    "feature_index": 7,
+    "feature_name": "spectral_bandwidth_hz",
+    "threshold": 4.100089073181152,
+    "left": {
+      "leaf": false,
+      "feature_index": 8,
+      "feature_name": "band_energy_low_ratio",
+      "threshold": 0.9999985098838806,
+      "left": {
+        "leaf": false,
+        "feature_index": 6,
+        "feature_name": "spectral_centroid_hz",
+        "threshold": 0.9371400475502014,
+        "left": {
+          "leaf": false,
+          "feature_index": 2,
+          "feature_name": "std_deviation",
+          "threshold": 0.32311399281024933,
+          "left": {
+            "leaf": false,
+            "feature_index": 2,
+            "feature_name": "std_deviation",
+            "threshold": 0.018665348179638386,
+            "left": {
+              "leaf": true,
+              "class": "SEISMIC_BODY_ARRIVAL",
+              "confidence": 0.78544061302682,
+              "probabilities": {
+                "QUIET_BACKGROUND": 0.0,
+                "SEISMIC_BODY_ARRIVAL": 0.78544061302682,
+                "SURFACE_WAVE_CODA": 0.21455938697318008
+              }
+            },
+            "right": {
+              "leaf": true,
+              "class": "SURFACE_WAVE_CODA",
+              "confidence": 0.9420631182289212,
+              "probabilities": {
+                "QUIET_BACKGROUND": 0.016553394791736786,
+                "SEISMIC_BODY_ARRIVAL": 0.041383486979341966,
+                "SURFACE_WAVE_CODA": 0.9420631182289212
+              }
+            }
+          },
+          "right": {
+            "leaf": true,
+            "class": "QUIET_BACKGROUND",
+            "confidence": 0.9547218628719275,
+            "probabilities": {
+              "QUIET_BACKGROUND": 0.9547218628719275,
+              "SEISMIC_BODY_ARRIVAL": 0.0,
+              "SURFACE_WAVE_CODA": 0.04527813712807245
+            }
+          }
+        },
+        "right": {
+          "leaf": false,
+          "feature_index": 6,
+          "feature_name": "spectral_centroid_hz",
+          "threshold": 1.5667840838432312,
+          "left": {
+            "leaf": true,
+            "class": "SEISMIC_BODY_ARRIVAL",
+            "confidence": 0.6646595646132469,
+            "probabilities": {
+              "QUIET_BACKGROUND": 0.07596109309865678,
+              "SEISMIC_BODY_ARRIVAL": 0.6646595646132469,
+              "SURFACE_WAVE_CODA": 0.25937934228809634
+            }
+          },
+          "right": {
+            "leaf": true,
+            "class": "SEISMIC_BODY_ARRIVAL",
+            "confidence": 1.0,
+            "probabilities": {
+              "QUIET_BACKGROUND": 0.0,
+              "SEISMIC_BODY_ARRIVAL": 1.0,
+              "SURFACE_WAVE_CODA": 0.0
+            }
+          }
+        }
+      },
+      "right": {
+        "leaf": false,
+        "feature_index": 6,
+        "feature_name": "spectral_centroid_hz",
+        "threshold": 0.47967253625392914,
+        "left": {
+          "leaf": true,
+          "class": "SEISMIC_BODY_ARRIVAL",
+          "confidence": 0.7854406130268199,
+          "probabilities": {
+            "QUIET_BACKGROUND": 0.0,
+            "SEISMIC_BODY_ARRIVAL": 0.7854406130268199,
+            "SURFACE_WAVE_CODA": 0.21455938697318006
+          }
+        },
+        "right": {
+          "leaf": true,
+          "class": "SEISMIC_BODY_ARRIVAL",
+          "confidence": 1.0,
+          "probabilities": {
+            "QUIET_BACKGROUND": 0.0,
+            "SEISMIC_BODY_ARRIVAL": 1.0,
+            "SURFACE_WAVE_CODA": 0.0
+          }
+        }
+      }
+    },
+    "right": {
+      "leaf": false,
+      "feature_index": 2,
+      "feature_name": "std_deviation",
+      "threshold": 0.06904535554349422,
+      "left": {
+        "leaf": false,
+        "feature_index": 1,
+        "feature_name": "peak_amplitude",
+        "threshold": 0.0988989993929863,
+        "left": {
+          "leaf": true,
+          "class": "SEISMIC_BODY_ARRIVAL",
+          "confidence": 0.9389312977099236,
+          "probabilities": {
+            "QUIET_BACKGROUND": 0.0,
+            "SEISMIC_BODY_ARRIVAL": 0.9389312977099236,
+            "SURFACE_WAVE_CODA": 0.06106870229007632
+          }
+        },
+        "right": {
+          "leaf": true,
+          "class": "SURFACE_WAVE_CODA",
+          "confidence": 1.0,
+          "probabilities": {
+            "QUIET_BACKGROUND": 0.0,
+            "SEISMIC_BODY_ARRIVAL": 0.0,
+            "SURFACE_WAVE_CODA": 1.0
+          }
+        }
+      },
+      "right": {
+        "leaf": true,
+        "class": "QUIET_BACKGROUND",
+        "confidence": 1.0,
+        "probabilities": {
+          "QUIET_BACKGROUND": 1.0,
+          "SEISMIC_BODY_ARRIVAL": 0.0,
+          "SURFACE_WAVE_CODA": 0.0
+        }
+      }
+    }
+  }
+}

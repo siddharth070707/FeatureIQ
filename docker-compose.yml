@@ -1,0 +1,139 @@
+services:
+  featureiq-mysql:
+    image: mysql:8.4
+    container_name: featureiq-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: featureiq
+      MYSQL_USER: ${FEATUREIQ_DB_USER:-featureiq_user}
+      MYSQL_PASSWORD: ${FEATUREIQ_DB_PASSWORD:-featureiq_demo_pass}
+      MYSQL_ROOT_PASSWORD: ${FEATUREIQ_MYSQL_ROOT_PASSWORD:-featureiq_root_pass}
+    volumes:
+      - featureiq_mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    ports:
+      - "${FEATUREIQ_DOCKER_MYSQL_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 15s
+    networks:
+      - featureiq-net
+
+  featureiq-backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    image: featureiq-backend:1.0.0
+    container_name: featureiq-backend
+    restart: unless-stopped
+    depends_on:
+      featureiq-mysql:
+        condition: service_healthy
+    environment:
+      FEATUREIQ_DB_URL: jdbc:mysql://featureiq-mysql:3306/featureiq?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      FEATUREIQ_DB_USER: ${FEATUREIQ_DB_USER:-featureiq_user}
+      FEATUREIQ_DB_PASSWORD: ${FEATUREIQ_DB_PASSWORD:-featureiq_demo_pass}
+      FEATUREIQ_RMI_PORT: "1099"
+      FEATUREIQ_RMI_OBJECT_PORT: "1100"
+      FEATUREIQ_RMI_PUBLIC_HOST: featureiq-backend
+      FEATUREIQ_AUTO_DETECT_ESP32: "true"
+      FEATUREIQ_SERIAL_DEV_DIR: /host-dev
+    volumes:
+      - /dev:/host-dev
+    device_cgroup_rules:
+      - "c 166:* rwm"
+      - "c 188:* rwm"
+    group_add:
+      - "${DIALOUT_GID:-20}"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${FEATUREIQ_DOCKER_RMI_PORT:-11099}:1099"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/1099'"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+    networks:
+      - featureiq-net
+
+  featureiq-dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dashboard
+    image: featureiq-dashboard:1.0.0
+    container_name: featureiq-dashboard
+    restart: unless-stopped
+    depends_on:
+      featureiq-backend:
+        condition: service_healthy
+    environment:
+      FEATUREIQ_RMI_HOST: featureiq-backend
+      FEATUREIQ_RMI_PORT: "1099"
+      FEATUREIQ_RMI_EMBEDDED_FALLBACK: "false"
+      FEATUREIQ_VNC_RESOLUTION: ${FEATUREIQ_VNC_RESOLUTION:-1920x1080x24}
+      FEATUREIQ_DASHBOARD_ZOOM: ${FEATUREIQ_DASHBOARD_ZOOM:-100}
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${FEATUREIQ_DOCKER_UI_PORT:-6080}:6080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:6080/vnc.html >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+    networks:
+      - featureiq-net
+
+  featureiq-demo-center:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.demo-center
+    image: featureiq-demo-center:1.0.0
+    container_name: featureiq-demo-center
+    restart: unless-stopped
+    depends_on:
+      featureiq-mysql:
+        condition: service_healthy
+      featureiq-backend:
+        condition: service_healthy
+    environment:
+      FEATUREIQ_DEMO_PORT: "8080"
+      FEATUREIQ_REPO_ROOT: /app/repo
+      FEATUREIQ_DB_URL: jdbc:mysql://featureiq-mysql:3306/featureiq?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      FEATUREIQ_DB_USER: ${FEATUREIQ_DB_USER:-featureiq_user}
+      FEATUREIQ_DB_PASSWORD: ${FEATUREIQ_DB_PASSWORD:-featureiq_demo_pass}
+      FEATUREIQ_RMI_HOST: featureiq-backend
+      FEATUREIQ_RMI_PORT: "1099"
+      FEATUREIQ_DASHBOARD_PROBE_URL: http://featureiq-dashboard:6080/vnc.html
+      FEATUREIQ_DASHBOARD_PUBLIC_PORT: ${FEATUREIQ_DOCKER_UI_PORT:-6080}
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${FEATUREIQ_DOCKER_DEMO_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+    networks:
+      - featureiq-net
+
+volumes:
+  featureiq_mysql_data:
+
+networks:
+  featureiq-net:
+    driver: bridge

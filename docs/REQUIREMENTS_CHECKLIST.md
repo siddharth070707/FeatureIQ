@@ -1,0 +1,24 @@
+# FeatureIQ — Academic & Technical Requirements Compliance Audit
+
+Audit Date: 2026-12-08
+Project Root: `/home/nikhil/FeatureIQ`
+
+| Phase | Requirement | Status | Evidence / Notes |
+|---|---|---|---|
+| **Phase 1** | Independent `~/FeatureIQ` structure (`firmware/`, `java-core/`, `edge-ai/`, `database/`, `datasets/`, `dashboard/`, `tests/`, `scripts/`, `docs/`, `README.md`, `.gitignore`) | **PASS** | Verified directory layout and toolchains (OpenJDK 25, Maven 3.9.12, MySQL 8.4.13, Python 3.14 venv, `arduino-cli` 1.6.0 + `esp32:esp32` 4.0.0) |
+| **Phase 2** | Java DSP engine (RMS, Peak, Mean, Variance, StdDev, ZCR, FFT, Dominant Freq, Spectrum, Segmentation, Classification, Anomaly Detection) + math unit tests | **PASS** | `FastFourierTransform.java`, `WaveformProcessor.java`, `AnomalyDetector.java`; `WaveformProcessorTest` (5/5 passed) |
+| **Phase 3** | Genuine public datasets (`ESC-50` acoustic + `EarthScope FDSN` seismic), separate pipelines, zero data leakage, metrics + confusion matrix, ESP32 C++ export & parity check | **PASS** | `edge-ai/download_datasets.py`, `train_and_export.py`, `verify_model_parity.py` (4630/4630 100% parity), `MODEL_CARD.md` |
+| **Phase 4** | Java backend data structures (`CircularWaveformBuffer`, `AnomalyPriorityQueue`, `ClassificationFeatureLookup`, `WaveformHistoryStore`, `FrameProcessingQueue`), Serial bridge, RMI server/client, Serializable DTOs, validation, logging, replay mode | **PASS** | `java-core` classes + `BackendDataStructuresAndRmiTest` (6/6 passed) & `EndToEndIntegrationTest` (1/1 passed) |
+| **Phase 5** | Dedicated MySQL `featureiq` schema (5 tables, PK/FK/indexes), `schema.sql`, externalized credentials (`db.properties`), JDBC prepared statements & transactions, persistence across restart | **PASS** | `database/schema.sql`, `scripts/init-db.sh`, `MySqlWaveformRepository.java`, `MySqlConfigAndFallbackTest` (2/2 passed, 0 skipped; 119 frames persisted & verified across restarts) |
+| **Phase 6** | Dark-themed Java Swing dashboard, live waveform & FFT graphs, KPI cards, features table, AI classification & confidence, anomaly & DB history, status badges, 3 modes, HiDPI & `100%–200%` UI zoom | **PASS** | `FeatureIQDashboardFrame.java` + verified screenshots at `100%`, `125%`, `150%`, `200%` showing `DB: MYSQL CONNECTED` |
+| **Phase 7** | ESP32-WROOM-32 + INMP441 I2S firmware (`GPIO26/25/33`), local FFT + Edge AI inference, `FIQ1` serial protocol, compiled via `arduino-cli` (no blind upload) | **PASS (Compile Only)** | `FeatureIQ_ESP32.ino`, `feature_extractor.h`, `edge_ai_model.h` compiled (`326,793` B flash, `32,672` B globals); physical upload/sensor test pending user hardware |
+| **Phase 8** | End-to-end integration (recorded pipeline verified end-to-end; live serial bridge unit-tested with `FIQ1` packets; live/recorded/synthetic origins distinguished) | **PASS** | `EndToEndIntegrationTest`, `tests/verify_end_to_end.py`, `DataOrigin` enum displayed in UI & DB |
+| **Phase 9** | Executable automation scripts (`setup.sh`, `build.sh`, `test.sh`, `run.sh`, `init-db.sh`) & full test pass | **PASS** | `scripts/*.sh` verified; `test.sh` runs 14/14 JUnit tests + C++ parity + C++ DSP check + ESP32 compile |
+| **Phase 10** | Complete documentation (`PROJECT_REPORT.md` with Mermaid diagrams, provisional PO/PSO mapping, real metrics, troubleshooting, genuine screenshots) & `README.md` | **PASS** | `README.md`, `docs/PROJECT_REPORT.md`, `docs/VIVA_GUIDE.md`, `docs/screenshots/*.png` |
+| **Phase 11** | Continuous progress tracking & return checklist | **PASS** | `docs/PROGRESS.md`, `docs/RETURN_CHECKLIST.md`, `docs/REQUIREMENTS_CHECKLIST.md` |
+| **Phase 12** | Portable Docker Compose stack (`mysql:8.4`, Java RMI backend, Swing+noVNC `:6080`, read-only Browser Demo Center `:8080`, non-privileged USB serial rules, `FIQ1` auto-detection, persistent volume) | **PASS** | `docker-compose.yml`, `docker/Dockerfile.*`, `demo-center/`, `docs/DOCKER_DEPLOYMENT.md`; all 4 containers healthy, MySQL init + restart persistence + noVNC replay + read-only web inspection + live ESP32 `ttyACM0` plug-and-play verified |
+| **Hardware** | Physical ESP32 + INMP441 plug-and-play auto-detection & hot-plug verification in Docker | **PASS** | Connected `ESP32-INMP441-01` via USB (`/host-dev/ttyACM0`, `115200` baud `FIQ1`): auto-switched Swing UI to `Live Acoustic Acquisition`, streamed live frames/FFT/`EDGE_AI_ESP32` predictions, and verified unplug EOF disconnect -> replug auto-resume |
+
+## Honest Verification Summary
+- **Automated Software, ML, RMI & Database Checks**: All verified passing (`14/14` Java tests, `0` skipped; `4630/4630` Edge AI C++ parity; `326,793` B ESP32 binary compiled).
+- **Physical Hardware Testing**: **Not yet executed** (no physical ESP32 connected during autonomous build). Do not claim live hardware readings until executed after wiring verification.

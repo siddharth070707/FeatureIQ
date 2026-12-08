@@ -1,0 +1,474 @@
+package com.featureiq.rmi;
+
+import com.featureiq.backend.AnomalyPriorityQueue;
+import com.featureiq.backend.CircularWaveformBuffer;
+import com.featureiq.backend.ClassificationFeatureLookup;
+import com.featureiq.backend.Esp32SerialBridge;
+import com.featureiq.backend.FrameProcessingQueue;
+import com.featureiq.backend.WaveformHistoryStore;
+import com.featureiq.db.DbConfig;
+import com.featureiq.db.InMemoryWaveformRepository;
+import com.featureiq.db.MySqlWaveformRepository;
+import com.featureiq.db.WaveformRepository;
+import com.featureiq.dsp.AnomalyDetector;
+import com.featureiq.dsp.DatasetLoader;
+import com.featureiq.dsp.WaveformClassifier;
+import com.featureiq.dsp.WaveformProcessor;
+import com.featureiq.model.AnomalyEvent;
+import com.featureiq.model.ClassificationResult;
+import com.featureiq.model.DataOrigin;
+import com.featureiq.model.FrequencySpectrum;
+import com.featureiq.model.OperatingMode;
+import com.featureiq.model.PipelineType;
+import com.featureiq.model.SystemStatusSnapshot;
+import com.featureiq.model.WaveformAnalysisRecord;
+import com.featureiq.model.WaveformFeatures;
+import com.featureiq.model.WaveformSampleFrame;
+import com.featureiq.util.FeatureIQLogger;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.stream.Stream;
+
+/**
+ * Core Java RMI backend service orchestrating continuous producer-consumer waveform processing,
+ * circular buffering, Edge AI/Java ML classification, anomaly prioritization, and persistence.
+ */
+public class FeatureIQServiceImpl extends UnicastRemoteObject implements FeatureIQService {
+
+    private static final Logger LOG = FeatureIQLogger.getLogger(FeatureIQServiceImpl.class);
+
+    private final WaveformProcessor processor = new WaveformProcessor();
+    private final WaveformClassifier classifier = new WaveformClassifier();
+    private final AnomalyDetector anomalyDetector = new AnomalyDetector();
+
+    private final CircularWaveformBuffer circularBuffer = new CircularWaveformBuffer(16384);
+    private final AnomalyPriorityQueue anomalyQueue = new AnomalyPriorityQueue(500);
+    private final ClassificationFeatureLookup featureLookup = new ClassificationFeatureLookup();
+    private final WaveformHistoryStore historyStore = new WaveformHistoryStore(3000);
+    private final FrameProcessingQueue processingQueue = new FrameProcessingQueue(256);
+    private final Map<String, ClassificationResult> edgePredictions = new ConcurrentHashMap<>();
+
+    private final Esp32SerialBridge serialBridge = new Esp32SerialBridge();
+    private final WaveformRepository repository;
+
+    private final AtomicBoolean workerRunning = new AtomicBoolean(true);
+    private final AtomicBoolean replayRunning = new AtomicBoolean(false);
+    private final AtomicBoolean autoDetectEnabled = new AtomicBoolean(false);
+    private final AtomicBoolean manualHoldOff = new AtomicBoolean(false);
+    private final AtomicLong framesProcessed = new AtomicLong();
+    private final AtomicLong anomaliesDetected = new AtomicLong();
+    private final Map<String, Long> nonFiq1CooldownUntil = new ConcurrentHashMap<>();
+    private final Set<String> knownPortsLastScan = ConcurrentHashMap.newKeySet();
+
+    private volatile OperatingMode activeMode = OperatingMode.LIVE_ACOUSTIC;
+    private volatile String activeSessionId = "";
+    private volatile String activeDatasetName = "";
+    private volatile String lastError = "";
+    private volatile Thread replayThread;
+    private volatile Thread autoDetectThread;
+    private final Thread consumerThread;
+
+    public FeatureIQServiceImpl() throws RemoteException {
+        this(selectRepository(), !"false".equalsIgnoreCase(System.getenv("FEATUREIQ_AUTO_DETECT_ESP32")));
+    }
+
+    public FeatureIQServiceImpl(WaveformRepository repository) throws RemoteException {
+        this(repository, false);
+    }
+
+    public FeatureIQServiceImpl(WaveformRepository repository, boolean enableAutoDetect) throws RemoteException {
+        super(resolveExportPort());
+        this.repository = repository;
+        if (repository.isPersistentDatabase()) {
+            for (AnomalyEvent ev : repository.findRecentAnomalies(null, 200)) {
+                anomalyQueue.offer(ev);
+            }
+            framesProcessed.set(repository.countTotalFrames());
+            anomaliesDetected.set(repository.countTotalAnomalies());
+        }
+        this.consumerThread = new Thread(this::consumeLoop, "FeatureIQ-ConsumerWorker");
+        this.consumerThread.setDaemon(true);
+        this.consumerThread.start();
+        if (enableAutoDetect) {
+            this.autoDetectEnabled.set(true);
+            this.autoDetectThread = new Thread(this::autoDetectLoop, "FeatureIQ-Esp32AutoDetector");
+            this.autoDetectThread.setDaemon(true);
+            this.autoDetectThread.start();
+        }
+        LOG.info("FeatureIQService initialized. Storage mode: " + repository.getStorageModeLabel()
+                + " | ESP32 auto-detect=" + enableAutoDetect);
+    }
+
+    private static int resolveExportPort() {
+        String env = System.getenv("FEATUREIQ_RMI_OBJECT_PORT");
+        if (env != null && !env.isBlank()) {
+            return Integer.parseInt(env.trim());
+        }
+        return 0;
+    }
+
+    private static WaveformRepository selectRepository() {
+        DbConfig cfg = DbConfig.load();
+        if (cfg.configured()) {
+            MySqlWaveformRepository mysqlRepo = new MySqlWaveformRepository(cfg);
+            if (mysqlRepo.testConnection()) {
+                return mysqlRepo;
+            }
+            return new InMemoryWaveformRepository("MySQL connection failed; check credentials/schema");
+        }
+        return new InMemoryWaveformRepository("MySQL credentials not configured");
+    }
+
+    private void autoDetectLoop() {
+        while (workerRunning.get() && autoDetectEnabled.get()) {
+            try {
+                List<String> currentPorts = serialBridge.listAvailablePorts();
+                Set<String> shortNames = new HashSet<>();
+                for (String p : currentPorts) {
+                    shortNames.add(Esp32SerialBridge.extractShortPortName(p));
+                }
+
+                // Clear cooldown & manualHoldOff whenever a newly plugged USB serial port appears
+                for (String port : shortNames) {
+                    if (!knownPortsLastScan.contains(port)) {
+                        nonFiq1CooldownUntil.remove(port);
+                        if (!replayRunning.get()) {
+                            manualHoldOff.set(false);
+                        }
+                    }
+                }
+                knownPortsLastScan.retainAll(shortNames);
+                knownPortsLastScan.addAll(shortNames);
+
+                if (!serialBridge.isConnected() && !replayRunning.get() && !manualHoldOff.get()) {
+                    long now = System.currentTimeMillis();
+                    for (String port : shortNames) {
+                        Long cooldown = nonFiq1CooldownUntil.get(port);
+                        if (cooldown != null && now < cooldown) {
+                            continue;
+                        }
+                        LOG.info("Probing serial port for FIQ1 ESP32 device: " + port);
+                        Esp32SerialBridge.ProbeResult probe = serialBridge.probeFiq1Port(port);
+                        if (probe.status() == Esp32SerialBridge.ProbeStatus.MATCHED_FIQ1) {
+                            LOG.info("Verified FIQ1 device '" + probe.deviceId() + "' on " + port + "; auto-starting live acquisition.");
+                            // Brief settle pause before opening persistent stream after probe close
+                            Thread.sleep(100);
+                            if (!serialBridge.isConnected() && !replayRunning.get() && !manualHoldOff.get()) {
+                                startLiveAcquisitionInternal(port, false);
+                            }
+                            break;
+                        } else if (probe.status() == Esp32SerialBridge.ProbeStatus.NOT_FIQ1) {
+                            // Back off 20s before re-probing unrelated USB serial devices
+                            nonFiq1CooldownUntil.put(port, System.currentTimeMillis() + 20_000L);
+                        }
+                    }
+                }
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            } catch (Exception e) {
+                LOG.log(Level.FINE, "ESP32 auto-detect scan error", e);
+            }
+        }
+    }
+
+    private void consumeLoop() {
+        while (workerRunning.get()) {
+            try {
+                WaveformSampleFrame frame = processingQueue.take(250);
+                if (frame != null) {
+                    processInternal(frame);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            } catch (Exception e) {
+                lastError = "Frame processing error: " + e.getMessage();
+                LOG.log(Level.WARNING, lastError, e);
+            }
+        }
+    }
+
+    private WaveformAnalysisRecord processInternal(WaveformSampleFrame frame) {
+        circularBuffer.appendAll(frame.getSamples());
+        FrequencySpectrum spectrum = processor.computeSpectrum(frame);
+        WaveformFeatures features = processor.extractFeatures(frame, spectrum);
+
+        ClassificationResult edgeOverride = edgePredictions.remove(frame.getFrameId());
+        ClassificationResult classification = edgeOverride != null ? edgeOverride : classifier.classify(features);
+
+        List<AnomalyEvent> events = anomalyDetector.evaluate(features, frame.getDeviceId());
+        for (AnomalyEvent event : events) {
+            anomalyQueue.offer(event);
+            anomaliesDetected.incrementAndGet();
+        }
+
+        featureLookup.put(features, classification);
+        WaveformAnalysisRecord record = new WaveformAnalysisRecord(frame, spectrum, features, classification, events);
+        historyStore.add(record);
+        repository.saveAnalysisRecord(record);
+        framesProcessed.incrementAndGet();
+        return record;
+    }
+
+    @Override
+    public SystemStatusSnapshot getStatus() throws RemoteException {
+        boolean running = replayRunning.get() || serialBridge.isConnected();
+        return new SystemStatusSnapshot(
+                serialBridge.isConnected(),
+                serialBridge.getConnectedPortName(),
+                true,
+                repository.isPersistentDatabase(),
+                repository.getStorageModeLabel(),
+                activeMode,
+                running,
+                framesProcessed.get(),
+                anomaliesDetected.get(),
+                activeSessionId,
+                activeDatasetName,
+                serialBridge.getLastStatus(),
+                !serialBridge.getLastError().isEmpty() ? serialBridge.getLastError() : lastError
+        );
+    }
+
+    @Override
+    public List<WaveformAnalysisRecord> getRecentRecords(int limit) throws RemoteException {
+        return historyStore.getRecent(Math.max(1, limit));
+    }
+
+    @Override
+    public List<WaveformAnalysisRecord> queryDatabaseHistory(
+            PipelineType pipelineType, DataOrigin dataOrigin, String predictedLabel, int limit)
+            throws RemoteException {
+        return repository.findRecentRecords(pipelineType, dataOrigin, predictedLabel, Math.max(1, limit));
+    }
+
+    @Override
+    public List<AnomalyEvent> getPrioritizedAnomalies(int limit) throws RemoteException {
+        List<AnomalyEvent> ordered = anomalyQueue.snapshotOrdered();
+        if (ordered.size() <= limit) {
+            return ordered;
+        }
+        return new ArrayList<>(ordered.subList(0, Math.max(0, limit)));
+    }
+
+    @Override
+    public Map<String, Integer> getLabelDistribution() throws RemoteException {
+        return featureLookup.getLabelDistribution();
+    }
+
+    @Override
+    public double[] getCircularBufferSnapshot(int sampleCount) throws RemoteException {
+        return circularBuffer.readLatest(sampleCount);
+    }
+
+    @Override
+    public List<String> listAvailableDatasets(PipelineType pipelineType) throws RemoteException {
+        Path replayDir = resolveDatasetsDir(pipelineType);
+        if (replayDir == null || !Files.isDirectory(replayDir)) {
+            return List.of();
+        }
+        List<String> files = new ArrayList<>();
+        try (Stream<Path> stream = Files.list(replayDir)) {
+            stream.filter(Files::isRegularFile)
+                    .map(p -> p.getFileName().toString())
+                    .filter(n -> n.endsWith(".wav") || n.endsWith(".csv"))
+                    .sorted()
+                    .forEach(files::add);
+        } catch (IOException e) {
+            LOG.log(Level.WARNING, "Failed listing datasets in " + replayDir, e);
+        }
+        return Collections.unmodifiableList(files);
+    }
+
+    private Path resolveDatasetsDir(PipelineType pipelineType) {
+        String sub = pipelineType == PipelineType.ACOUSTIC ? "acoustic/replay" : "seismic/replay";
+        Path[] candidates = {
+                Path.of("datasets", sub),
+                Path.of("../datasets", sub),
+                Path.of(System.getProperty("user.home"), "FeatureIQ", "datasets", sub)
+        };
+        for (Path p : candidates) {
+            if (Files.isDirectory(p)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public List<String> listSerialPorts() throws RemoteException {
+        return serialBridge.listAvailablePorts();
+    }
+
+    @Override
+    public synchronized void startRecordedReplay(OperatingMode mode, String datasetName) throws RemoteException {
+        if (mode == OperatingMode.LIVE_ACOUSTIC) {
+            throw new RemoteException("Use startLiveAcquisition for LIVE_ACOUSTIC mode");
+        }
+        manualHoldOff.set(true);
+        stopAcquisitionInternal(true);
+
+        PipelineType pipeline = mode.getPipelineType();
+        Path dir = resolveDatasetsDir(pipeline);
+        if (dir == null) {
+            throw new RemoteException("Dataset replay directory not found for pipeline " + pipeline);
+        }
+        Path targetFile = dir.resolve(datasetName);
+        if (!Files.exists(targetFile)) {
+            throw new RemoteException("Dataset file not found: " + targetFile);
+        }
+
+        String sessionId = "REPLAY-" + pipeline.name() + "-" + UUID.randomUUID().toString().substring(0, 8);
+        String deviceId = pipeline == PipelineType.ACOUSTIC ? "REPLAY-ACOUSTIC-01" : "REPLAY-SEISMIC-01";
+
+        List<WaveformSampleFrame> frames;
+        try {
+            frames = DatasetLoader.loadFrames(targetFile, pipeline, sessionId, deviceId, DatasetLoader.DEFAULT_FRAME_SIZE);
+        } catch (IOException e) {
+            lastError = "Dataset load failed: " + e.getMessage();
+            throw new RemoteException(lastError, e);
+        }
+        if (frames.isEmpty()) {
+            throw new RemoteException("No complete 512-sample frames in dataset: " + datasetName);
+        }
+
+        this.activeMode = mode;
+        this.activeSessionId = sessionId;
+        this.activeDatasetName = datasetName;
+        this.lastError = "";
+        this.anomalyDetector.reset(pipeline);
+
+        repository.registerDevice(deviceId, "Recorded Dataset Replay Engine", "VIRTUAL_DATASET_PLAYER", "1.0.0");
+        repository.createSession(sessionId, deviceId, pipeline, DataOrigin.RECORDED_DATASET,
+                frames.get(0).getSampleRateHz(), datasetName);
+
+        replayRunning.set(true);
+        replayThread = new Thread(() -> {
+            try {
+                long sleepMs = pipeline == PipelineType.ACOUSTIC ? 40L : 80L;
+                for (WaveformSampleFrame f : frames) {
+                    if (!replayRunning.get()) {
+                        break;
+                    }
+                    processingQueue.enqueue(f);
+                    Thread.sleep(sleepMs);
+                }
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            } finally {
+                replayRunning.set(false);
+                repository.endSession(sessionId);
+            }
+        }, "FeatureIQ-ReplayStreamer");
+        replayThread.setDaemon(true);
+        replayThread.start();
+    }
+
+    @Override
+    public synchronized boolean startLiveAcquisition(String serialPortName) throws RemoteException {
+        manualHoldOff.set(false);
+        return startLiveAcquisitionInternal(serialPortName, true);
+    }
+
+    private synchronized boolean startLiveAcquisitionInternal(String serialPortName, boolean explicitUserRequest)
+            throws RemoteException {
+        stopAcquisitionInternal(explicitUserRequest);
+        String shortPort = Esp32SerialBridge.extractShortPortName(serialPortName);
+        String sessionId = "LIVE-ACOUSTIC-" + UUID.randomUUID().toString().substring(0, 8);
+        String deviceId = "ESP32-INMP441-01";
+        this.activeMode = OperatingMode.LIVE_ACOUSTIC;
+        this.activeSessionId = sessionId;
+        this.activeDatasetName = shortPort;
+        this.anomalyDetector.reset(PipelineType.ACOUSTIC);
+
+        repository.registerDevice(deviceId, "ESP32-WROOM-32 + INMP441", "ESP32-WROOM-32", "1.0.0");
+        repository.createSession(sessionId, deviceId, PipelineType.ACOUSTIC, DataOrigin.LIVE_HARDWARE,
+                16000.0, shortPort);
+
+        boolean connected = serialBridge.connect(
+                shortPort,
+                sessionId,
+                (frame, edgePred) -> {
+                    if (edgePred != null) {
+                        edgePredictions.put(frame.getFrameId(), edgePred);
+                    }
+                    processingQueue.enqueue(frame);
+                },
+                status -> LOG.info("ESP32 Status: " + status),
+                () -> {
+                    repository.endSession(sessionId);
+                    LOG.info("ESP32 disconnected; session ended (" + sessionId + "). Waiting for reconnect.");
+                }
+        );
+        if (!connected) {
+            this.lastError = serialBridge.getLastError();
+            repository.endSession(sessionId);
+        } else {
+            this.lastError = "";
+        }
+        return connected;
+    }
+
+    @Override
+    public synchronized void stopAcquisition() throws RemoteException {
+        manualHoldOff.set(true);
+        stopAcquisitionInternal(true);
+    }
+
+    private synchronized void stopAcquisitionInternal(boolean markManualHoldOff) {
+        if (markManualHoldOff) {
+            manualHoldOff.set(true);
+        }
+        replayRunning.set(false);
+        if (replayThread != null) {
+            replayThread.interrupt();
+            replayThread = null;
+        }
+        serialBridge.disconnect();
+        if (!activeSessionId.isEmpty()) {
+            repository.endSession(activeSessionId);
+        }
+    }
+
+    @Override
+    public WaveformAnalysisRecord processFrameSynchronously(WaveformSampleFrame frame) throws RemoteException {
+        if (frame == null) {
+            throw new RemoteException("Frame must not be null");
+        }
+        repository.registerDevice(frame.getDeviceId(), "Sync Device", "TEST_OR_CLIENT", "1.0.0");
+        repository.createSession(frame.getSessionId(), frame.getDeviceId(), frame.getPipelineType(),
+                frame.getDataOrigin(), frame.getSampleRateHz(), frame.getSourceLabel());
+        return processInternal(frame);
+    }
+
+    public void shutdown() {
+        autoDetectEnabled.set(false);
+        if (autoDetectThread != null) {
+            autoDetectThread.interrupt();
+        }
+        try {
+            stopAcquisition();
+        } catch (RemoteException ignored) {
+        }
+        workerRunning.set(false);
+        consumerThread.interrupt();
+    }
+}

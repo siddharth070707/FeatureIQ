@@ -1,0 +1,38 @@
+# Multi-stage build for FeatureIQ Java Core + RMI Backend
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
+
+WORKDIR /build
+COPY pom.xml .
+COPY java-core/pom.xml java-core/pom.xml
+COPY dashboard/pom.xml dashboard/pom.xml
+COPY demo-center/pom.xml demo-center/pom.xml
+
+# Pre-fetch dependencies for faster incremental builds
+RUN mvn -B -pl java-core dependency:go-offline
+
+COPY java-core/src java-core/src
+COPY edge-ai/models edge-ai/models
+
+RUN mvn -B -pl java-core package -DskipTests && \
+    mvn -B -pl java-core dependency:copy-dependencies -DoutputDirectory=/build/java-core/target/dependency
+
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+RUN mkdir -p /app/libs /app/datasets /app/edge-ai/models
+
+COPY --from=builder /build/java-core/target/featureiq-core-1.0.0.jar /app/featureiq-core.jar
+COPY --from=builder /build/java-core/target/dependency/*.jar /app/libs/
+COPY datasets/acoustic/replay /app/datasets/acoustic/replay
+COPY datasets/seismic/replay /app/datasets/seismic/replay
+COPY edge-ai/models /app/edge-ai/models
+
+ENV FEATUREIQ_RMI_PORT=1099 \
+    FEATUREIQ_RMI_OBJECT_PORT=1100 \
+    FEATUREIQ_RMI_PUBLIC_HOST=featureiq-backend \
+    FEATUREIQ_AUTO_DETECT_ESP32=true \
+    FEATUREIQ_SERIAL_DEV_DIR=/host-dev
+
+EXPOSE 1099 1100
+
+CMD ["java", "-cp", "/app/featureiq-core.jar:/app/libs/*", "com.featureiq.rmi.FeatureIQServerMain"]

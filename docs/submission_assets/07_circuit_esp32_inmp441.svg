@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" width="1400" height="820" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1400" height="820" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="700" y="46" text-anchor="middle" font-size="26" font-weight="bold" fill="#0F172A">
+    FeatureIQ Hardware Circuit Diagram: ESP32-WROOM-32 + INMP441 I2S Microphone
+  </text>
+  <text x="700" y="74" text-anchor="middle" font-size="15" fill="#475569">
+    Proposed Breadboard Wiring Specification (16 kHz, 24-bit Left-Channel I2S Audio Acquisition | Pending Physical Verification)
+  </text>
+
+  <!-- INMP441 Module -->
+  <rect x="110" y="150" width="330" height="450" rx="14" fill="#F8FAFC" stroke="#0F766E" stroke-width="3"/>
+  <rect x="110" y="150" width="330" height="58" rx="14" fill="#0F766E"/>
+  <rect x="110" y="190" width="330" height="18" fill="#0F766E"/>
+  <text x="275" y="186" text-anchor="middle" font-size="21" font-weight="bold" fill="#FFFFFF">INMP441 I2S MEMS Mic</text>
+
+  <!-- Mic Acoustic Port Icon -->
+  <circle cx="205" cy="375" r="46" fill="#E2E8F0" stroke="#64748B" stroke-width="2.5"/>
+  <circle cx="205" cy="375" r="24" fill="#94A3B8" stroke="#475569" stroke-width="2"/>
+  <circle cx="205" cy="375" r="8" fill="#334155"/>
+  <text x="205" y="446" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">Acoustic Port</text>
+  <text x="205" y="465" text-anchor="middle" font-size="12" fill="#64748B">24-bit I2S DOUT</text>
+
+  <!-- INMP441 Pins (Right edge) -->
+  <!-- VDD -->
+  <rect x="330" y="232" width="94" height="34" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="377" y="254" text-anchor="middle" font-size="15" font-weight="bold" fill="#991B1B">VDD</text>
+  <circle cx="440" cy="249" r="7" fill="#DC2626"/>
+
+  <!-- GND -->
+  <rect x="330" y="292" width="94" height="34" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+  <text x="377" y="314" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">GND</text>
+  <circle cx="440" cy="309" r="7" fill="#1E293B"/>
+
+  <!-- L/R -->
+  <rect x="330" y="352" width="94" height="34" rx="6" fill="#F1F5F9" stroke="#475569" stroke-width="2"/>
+  <text x="377" y="374" text-anchor="middle" font-size="15" font-weight="bold" fill="#1E293B">L/R</text>
+  <circle cx="440" cy="369" r="7" fill="#475569"/>
+
+  <!-- SCK -->
+  <rect x="330" y="412" width="94" height="34" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="377" y="434" text-anchor="middle" font-size="15" font-weight="bold" fill="#1E40AF">SCK</text>
+  <circle cx="440" cy="429" r="7" fill="#2563EB"/>
+
+  <!-- WS -->
+  <rect x="330" y="472" width="94" height="34" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="377" y="494" text-anchor="middle" font-size="15" font-weight="bold" fill="#92400E">WS</text>
+  <circle cx="440" cy="489" r="7" fill="#D97706"/>
+
+  <!-- SD -->
+  <rect x="330" y="532" width="94" height="34" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="377" y="554" text-anchor="middle" font-size="15" font-weight="bold" fill="#166534">SD</text>
+  <circle cx="440" cy="549" r="7" fill="#16A34A"/>
+
+  <!-- ESP32-WROOM-32 DevKit -->
+  <rect x="860" y="130" width="420" height="510" rx="16" fill="#F8FAFC" stroke="#1E293B" stroke-width="3"/>
+  <rect x="860" y="130" width="420" height="58" rx="16" fill="#1E293B"/>
+  <rect x="860" y="170" width="420" height="18" fill="#1E293B"/>
+  <text x="1070" y="166" text-anchor="middle" font-size="21" font-weight="bold" fill="#FFFFFF">ESP32-WROOM-32 DevKit</text>
+
+  <!-- ESP-WROOM-32 RF Shield Box -->
+  <rect x="1065" y="218" width="180" height="150" rx="8" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
+  <text x="1155" y="285" text-anchor="middle" font-size="15" font-weight="bold" fill="#334155">ESP-WROOM-32</text>
+  <text x="1155" y="308" text-anchor="middle" font-size="13" fill="#475569">240 MHz Dual-Core</text>
+  <text x="1155" y="328" text-anchor="middle" font-size="13" fill="#475569">I2S DMA + Edge AI</text>
+
+  <!-- USB Port -->
+  <rect x="1095" y="575" width="120" height="65" rx="6" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+  <text x="1155" y="612" text-anchor="middle" font-size="14" font-weight="bold" fill="#0F172A">USB UART</text>
+  <text x="1155" y="630" text-anchor="middle" font-size="12" fill="#334155">115200 baud (FIQ1)</text>
+
+  <!-- ESP32 Left Pins -->
+  <!-- 3.3V -->
+  <circle cx="860" cy="249" r="7" fill="#DC2626"/>
+  <rect x="876" y="232" width="136" height="34" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="944" y="254" text-anchor="middle" font-size="15" font-weight="bold" fill="#991B1B">3.3V</text>
+
+  <!-- GND -->
+  <circle cx="860" cy="309" r="7" fill="#1E293B"/>
+  <rect x="876" y="292" width="136" height="34" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+  <text x="944" y="314" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">GND</text>
+
+  <!-- GPIO26 -->
+  <circle cx="860" cy="429" r="7" fill="#2563EB"/>
+  <rect x="876" y="412" width="136" height="34" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="944" y="434" text-anchor="middle" font-size="15" font-weight="bold" fill="#1E40AF">GPIO26 (SCK)</text>
+
+  <!-- GPIO25 -->
+  <circle cx="860" cy="489" r="7" fill="#D97706"/>
+  <rect x="876" y="472" width="136" height="34" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="944" y="494" text-anchor="middle" font-size="15" font-weight="bold" fill="#92400E">GPIO25 (WS)</text>
+
+  <!-- GPIO33 -->
+  <circle cx="860" cy="549" r="7" fill="#16A34A"/>
+  <rect x="876" y="532" width="136" height="34" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="944" y="554" text-anchor="middle" font-size="15" font-weight="bold" fill="#166534">GPIO33 (SD)</text>
+
+  <!-- Jumper Wires -->
+  <!-- VDD -> 3.3V (Red) -->
+  <line x1="447" y1="249" x2="853" y2="249" stroke="#DC2626" stroke-width="4.5"/>
+  <rect x="575" y="233" width="150" height="24" rx="4" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="650" y="250" text-anchor="middle" font-size="13" font-weight="bold" fill="#991B1B">3.3V Power (Red)</text>
+
+  <!-- GND -> GND (Black) -->
+  <line x1="447" y1="309" x2="853" y2="309" stroke="#1E293B" stroke-width="4.5"/>
+  <rect x="570" y="293" width="160" height="24" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="650" y="310" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F172A">Common GND (Black)</text>
+
+  <!-- L/R -> GND Bus -->
+  <polyline points="447,369 520,369 520,309" fill="none" stroke="#475569" stroke-width="4"/>
+  <circle cx="520" cy="309" r="6" fill="#1E293B"/>
+  <rect x="540" y="355" width="235" height="24" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="657" y="372" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">L/R to GND (Selects Left Slot)</text>
+
+  <!-- SCK -> GPIO26 (Blue) -->
+  <line x1="447" y1="429" x2="853" y2="429" stroke="#2563EB" stroke-width="4.5"/>
+  <rect x="565" y="413" width="170" height="24" rx="4" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="650" y="430" text-anchor="middle" font-size="13" font-weight="bold" fill="#1E40AF">I2S Bit Clock (BCLK)</text>
+
+  <!-- WS -> GPIO25 (Amber) -->
+  <line x1="447" y1="489" x2="853" y2="489" stroke="#D97706" stroke-width="4.5"/>
+  <rect x="545" y="473" width="210" height="24" rx="4" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1"/>
+  <text x="650" y="490" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400E">I2S Word Select (LRCLK)</text>
+
+  <!-- SD -> GPIO33 (Green) -->
+  <line x1="447" y1="549" x2="853" y2="549" stroke="#16A34A" stroke-width="4.5"/>
+  <rect x="550" y="533" width="200" height="24" rx="4" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1"/>
+  <text x="650" y="550" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">I2S Serial Data (DIN)</text>
+
+  <!-- USB Host Link -->
+  <line x1="1155" y1="640" x2="1155" y2="682" stroke="#0284C7" stroke-width="4" stroke-dasharray="7,4"/>
+  <rect x="935" y="682" width="420" height="44" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+  <text x="1145" y="709" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0369A1">
+    USB Serial to Java Esp32SerialBridge (115200 baud)
+  </text>
+
+  <!-- Notes & Safety Box -->
+  <rect x="60" y="670" width="855" height="114" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="80" y="700" font-size="15" font-weight="bold" fill="#92400E">Hardware Implementation Notes &amp; Status:</text>
+  <text x="80" y="726" font-size="12.5" fill="#451A03">
+    1. Power INMP441 strictly from 3.3V (do NOT connect VDD to 5V VIN). Tie L/R to GND for Left-channel I2S slot.
+  </text>
+  <text x="80" y="748" font-size="12.5" fill="#451A03">
+    2. Firmware (FeatureIQ_ESP32.ino) compiled via arduino-cli (326,793 B flash / 24%). Physical wiring &amp; upload pending.
+  </text>
+  <text x="80" y="770" font-size="12.5" fill="#451A03">
+    3. Wokwi Note: Wokwi lacks a native INMP441 I2S MEMS microphone simulation part; no simulation was fabricated.
+  </text>
+</svg>

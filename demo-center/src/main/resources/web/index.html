@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeatureIQ — Faculty Demonstration Center &amp; Live Monitor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">FIQ</div>
+        <div>
+          <h1>FeatureIQ</h1>
+          <p>Intelligent Waveform &amp; Demo Center</p>
+        </div>
+      </div>
+
+      <div class="ro-pill" id="modePill">
+        <span class="dot dot-cyan"></span>
+        <span id="modePillText">DETECTING RUNTIME...</span>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-view="live">Live Hardware &amp; Waveform Monitor</button>
+        <button class="nav-btn" data-view="overview">Overview &amp; System Status</button>
+        <button class="nav-btn" data-view="dashboard">Live Swing Dashboard (:6080)</button>
+        <button class="nav-btn" data-view="mysql">MySQL Tables &amp; Records</button>
+        <button class="nav-btn" data-view="java-all">Java Source Code</button>
+        <button class="nav-btn" data-view="data-structures">Data Structures</button>
+        <button class="nav-btn" data-view="rmi">Java RMI Architecture</button>
+        <button class="nav-btn" data-view="jdbc">Java JDBC &amp; Schema</button>
+        <button class="nav-btn" data-view="firmware">ESP32 Firmware &amp; Edge AI</button>
+        <button class="nav-btn" data-view="docker">Docker Status &amp; Compose</button>
+        <button class="nav-btn" data-view="tests">Test Results &amp; ML Metrics</button>
+        <button class="nav-btn" data-view="diagrams">Diagrams &amp; Screenshots</button>
+        <button class="nav-btn" data-view="docs">Documentation &amp; Viva Guide</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a id="sidebarNoVncLink" class="primary-link" href="#" target="_blank" rel="noopener">
+          Open Docker Swing UI (:6080) ↗
+        </a>
+        <div class="muted-small" id="sidebarHwBadge">Checking status...</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Live Hardware &amp; Waveform Monitor</h2>
+          <p id="viewSubtitle" class="muted">
+            Auto-connects to local Docker FIQ1 backend or direct browser Web Serial USB telemetry.
+          </p>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-chip" id="chipRmi">Bridge: ...</span>
+          <span class="status-chip" id="chipMysql">MySQL: ...</span>
+          <span class="status-chip" id="chipHw">ESP32: ...</span>
+          <button id="refreshBtn" class="btn btn-secondary">↻ Refresh Probes</button>
+        </div>
+      </header>
+
+      <section id="hardwareBanner" class="notice-banner hidden"></section>
+      <section id="workspace" class="workspace"></section>
+    </main>
+  </div>
+
+  <div id="assetModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalCloseBg"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Asset Preview</h3>
+        <button id="modalCloseBtn" class="btn btn-secondary">✕ Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

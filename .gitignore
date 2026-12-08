@@ -1,0 +1,37 @@
+# Compiled artifacts
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Datasets raw large downloads (keep metadata & sample slices tracked if small)
+datasets/raw/
+*.zip
+*.tar.gz
+
+# Arduino build artifacts
+firmware/build/
+*.bin
+*.elf
+*.map
+
+# Local environment / secrets
+.env
+*.local.properties
+database/db.properties
+
+# Logs & temporary captures
+*.log
+hs_err_pid*
+
+# Static site staging
+_site/
+dist/

@@ -1,0 +1,51 @@
+# Multi-stage build for FeatureIQ Java Swing Dashboard + noVNC browser UI
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
+
+WORKDIR /build
+COPY pom.xml .
+COPY java-core/pom.xml java-core/pom.xml
+COPY dashboard/pom.xml dashboard/pom.xml
+COPY demo-center/pom.xml demo-center/pom.xml
+
+COPY java-core/src java-core/src
+COPY dashboard/src dashboard/src
+COPY edge-ai/models edge-ai/models
+
+RUN mvn -B install -DskipTests && \
+    mvn -B -pl dashboard dependency:copy-dependencies -DoutputDirectory=/build/dashboard/target/dependency
+
+FROM eclipse-temurin:21-jre
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    xvfb \
+    openbox \
+    x11vnc \
+    novnc \
+    websockify \
+    curl \
+    fontconfig \
+    fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+RUN mkdir -p /app/libs /app/datasets/acoustic/replay /app/datasets/seismic/replay
+
+COPY --from=builder /build/dashboard/target/featureiq-dashboard-1.0.0.jar /app/featureiq-dashboard.jar
+COPY --from=builder /build/dashboard/target/dependency/*.jar /app/libs/
+COPY datasets/acoustic/replay /app/datasets/acoustic/replay
+COPY datasets/seismic/replay /app/datasets/seismic/replay
+COPY docker/start-dashboard.sh /app/start-dashboard.sh
+
+RUN chmod +x /app/start-dashboard.sh && \
+    printf '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0; url=/vnc.html?autoconnect=true&resize=scale"></head><body>Redirecting to FeatureIQ Dashboard...</body></html>\n' > /usr/share/novnc/index.html
+
+ENV DISPLAY=:99 \
+    FEATUREIQ_RMI_HOST=featureiq-backend \
+    FEATUREIQ_RMI_PORT=1099 \
+    FEATUREIQ_RMI_EMBEDDED_FALLBACK=false \
+    FEATUREIQ_DASHBOARD_ZOOM=100
+
+EXPOSE 6080
+
+CMD ["/app/start-dashboard.sh"]
