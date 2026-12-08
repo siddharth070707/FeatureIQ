@@ -891,17 +891,10 @@ async function renderOverview(ws) {
     </div>
 
     <div class="card">
-      <h3>Quick Faculty Demonstration Jump Links</h3>
+      <h3>Quick Navigation</h3>
       <div class="toolbar-row" style="margin-top:12px;">
         <button class="btn btn-emerald" data-jump="live">Open Live Waveform Monitor</button>
-        <button class="btn btn-primary" data-jump="mysql">Inspect MySQL Tables &amp; Rows</button>
-        <button class="btn" data-jump="data-structures">Inspect Data Structures</button>
-        <button class="btn" data-jump="rmi">Inspect Java RMI</button>
-        <button class="btn" data-jump="jdbc">Inspect JDBC Layer</button>
-        <button class="btn" data-jump="firmware">Inspect ESP32 Firmware</button>
-        <button class="btn" data-jump="tests">Inspect Test Reports</button>
-        <button class="btn" data-jump="diagrams">Inspect Architecture Diagrams</button>
-        <button class="btn" data-jump="docs">Open Viva Guide</button>
+        <button class="btn btn-primary" data-jump="dashboard">Open Embedded Swing Dashboard (:6080)</button>
       </div>
     </div>
   `;
