@@ -32,7 +32,9 @@ Then open in your browser:
 
 - **FeatureIQ Swing Dashboard (via noVNC)**: **[http://localhost:6080](http://localhost:6080)**
 - **Faculty Demonstration Center (Read-Only Browser Portal)**: **[http://localhost:8080](http://localhost:8080)** (live container health probes, live waveform & FFT monitor, read-only MySQL tables/rows, Java source/data structures/RMI/JDBC/firmware code viewer, Surefire test reports, SVG/PNG diagrams, and formatted docs).
-- **Live GitHub Pages Web UI**: Deployed via `.github/workflows/deploy-pages.yml`. Automatically bridges to a running local Docker stack (`http://127.0.0.1:8080`, zero clicks when ESP32 is plugged in) or connects directly to ESP32 `FIQ1` (`115200` baud) via Chrome/Edge **Web Serial API** when Docker is stopped.
+- **Live GitHub Pages Web UI**: **[https://siddharth070707.github.io/FeatureIQ/](https://siddharth070707.github.io/FeatureIQ/)** (deployed automatically via `.github/workflows/deploy-pages.yml`).
+  - **With Local Docker Running (`docker compose up -d`)**: Plug in your ESP32 via USB (`featureiq-backend` auto-detects `ttyACM*`/`ttyUSB*`) and click **Allow** on your browser's one-time *Local Network Access* prompt (or click **Connect Local Docker Bridge (:8080)**) to stream live waveforms, FFT spectrum, Edge AI, and MySQL tables directly on `github.io`.
+  - **Direct Browser USB (Without Docker)**: In Chrome/Edge on `github.io`, click **Connect ESP32 USB (Web Serial)** once to grant `115200` baud `FIQ1` serial access (subsequent plug-ins reconnect automatically; note that serial ports cannot be opened by Docker and Chrome Web Serial simultaneously).
 
 - **MySQL 8.4** auto-initializes `database/schema.sql` into persistent volume `featureiq_mysql_data`.
 - **ESP32 Auto-Detection** scans `/host-dev/ttyACM*` and `/host-dev/ttyUSB*` via the `FIQ1` handshake at `115200` baud (non-privileged container using `device_cgroup_rules`). Connect the pre-flashed ESP32 before or after startup to auto-switch the dashboard into **Live Acoustic Acquisition** with USB hot-plug recovery.

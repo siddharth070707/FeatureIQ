@@ -349,6 +349,9 @@ async function renderLiveMonitorView(ws) {
           <div class="muted-small" id="liveSourceSub">Checking local Docker Compose bridge and Web Serial ports</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${state.runtimeMode === "static-pages"
+            ? `<button id="dockerBridgeBtn" class="btn btn-primary">Connect Local Docker Bridge (:8080)</button>`
+            : ""}
           ${state.serial.supported
             ? `<button id="wsConnectBtn" class="btn ${state.serial.connected ? "btn-danger" : "btn-emerald"}">
                 ${state.serial.connected ? "Disconnect Web Serial" : "Connect ESP32 USB (Web Serial)"}
@@ -409,6 +412,16 @@ async function renderLiveMonitorView(ws) {
       </div>
     </div>
   `;
+
+  const bridgeBtn = document.getElementById("dockerBridgeBtn");
+  if (bridgeBtn) {
+    bridgeBtn.addEventListener("click", async () => {
+      await refreshOverview(true);
+      if (!isLiveApiActive()) {
+        alert("Could not reach local Docker Demo Center at http://127.0.0.1:8080.\n\n1. Ensure `docker compose up -d` is running locally.\n2. If Chrome/Edge prompted for Local Network Access permission, click Allow.");
+      }
+    });
+  }
 
   const wsBtn = document.getElementById("wsConnectBtn");
   if (wsBtn) {

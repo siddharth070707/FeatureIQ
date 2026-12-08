@@ -20,6 +20,8 @@ All files in this directory are genuine captures from the live running FeatureIQ
 | [docker_demo_center_diagrams.png](docker_demo_center_diagrams.png) | Browser Faculty Demonstration Center **Architecture Diagrams & Screenshots** interactive gallery. | `1600 x 1020` |
 | [docker_novnc_live_esp32.png](docker_novnc_live_esp32.png) | Docker Compose Swing + noVNC (`http://localhost:6080`) automatically streaming **Live Acoustic Acquisition** from plugged-in `ESP32-INMP441-01` (`ttyACM0`), showing `MACHINERY_HUM` (`97.2% \| EDGE_AI_ESP32`), live waveform, `125.0 Hz` FFT peak, and `DB: MYSQL CONNECTED`. | `1920 x 1080` |
 | [docker_demo_center_live_esp32.png](docker_demo_center_live_esp32.png) | Browser Faculty Demonstration Center (`http://localhost:8080`) with green `ESP32 Live Hardware Connected on ttyACM0` status and live streamed telemetry. | `1600 x 1020` |
+| [docker_demo_center_live_monitor.png](docker_demo_center_live_monitor.png) | Browser **Live Hardware & Waveform Monitor** rendering time-domain waveform, FFT peak (`125.0 Hz`), DSP features table, and `MACHINERY_HUM` predictions. | `1600 x 1040` |
+| [github_io_live_bridge.png](github_io_live_bridge.png) | Live **`https://siddharth070707.github.io/FeatureIQ/`** bridged to local Docker (`127.0.0.1:8080`), streaming live ESP32 `ttyACM0` audio frames (`16,176` frames, `97.2%` `EDGE_AI_ESP32`). | `1600 x 1040` |
 
 ## 2. Print-Ready Vector & High-Resolution Diagrams (SVG + PNG)
 
