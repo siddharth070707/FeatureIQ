@@ -135,7 +135,8 @@ function updateTopStatusChips() {
   const hw = ov.hardware || {};
 
   const pillText = document.getElementById("modePillText");
-  if (state.serial.connected) {
+  const serialStreaming = state.serial.connected && state.serial.framesProcessed > 0;
+  if (serialStreaming) {
     pillText.textContent = "WEB SERIAL LIVE • READ-ONLY PORTAL";
   } else if (state.runtimeMode === "live-server") {
     pillText.textContent = "DOCKER LOCAL • READ-ONLY INSPECTION";
@@ -146,12 +147,15 @@ function updateTopStatusChips() {
   }
 
   const chipRmi = document.getElementById("chipRmi");
-  if (state.serial.connected) {
+  if (serialStreaming) {
     chipRmi.textContent = `Web Serial: LIVE (${state.serial.framesProcessed} frames)`;
     chipRmi.className = "status-chip ok";
   } else if (isLiveApiActive() && rmi.connected) {
     chipRmi.textContent = `Docker RMI: ACTIVE (${rmi.framesProcessed ?? 0} frames)`;
     chipRmi.className = "status-chip ok";
+  } else if (state.serial.connected) {
+    chipRmi.textContent = "Web Serial: PROBING FIQ1...";
+    chipRmi.className = "status-chip warn";
   } else {
     chipRmi.textContent = state.runtimeMode === "static-pages" ? "Docker Bridge: Offline" : "RMI: UNREACHABLE";
     chipRmi.className = "status-chip warn";
@@ -170,11 +174,14 @@ function updateTopStatusChips() {
   }
 
   const chipHw = document.getElementById("chipHw");
-  const liveConnected = state.serial.connected || Boolean(hw.esp32Connected);
-  const portName = state.serial.connected ? state.serial.portLabel : hw.serialPort;
+  const liveConnected = serialStreaming || Boolean(hw.esp32Connected);
+  const portName = serialStreaming ? state.serial.portLabel : hw.serialPort;
   if (liveConnected) {
     chipHw.textContent = `ESP32: LIVE (${portName || "FIQ1"})`;
     chipHw.className = "status-chip ok";
+  } else if (state.serial.connected) {
+    chipHw.textContent = "ESP32: PROBING WEB SERIAL...";
+    chipHw.className = "status-chip warn";
   } else {
     chipHw.textContent = "ESP32: WAITING FOR HARDWARE";
     chipHw.className = "status-chip warn";
@@ -187,13 +194,15 @@ function updateTopStatusChips() {
 
   const banner = document.getElementById("hardwareBanner");
   banner.classList.remove("hidden", "live");
-  if (state.serial.connected) {
+  if (serialStreaming) {
     banner.classList.add("live");
     banner.innerHTML = `<strong>Direct USB Web Serial Connected</strong> (<code>${esc(state.serial.deviceId || "ESP32-INMP441-01")}</code> @ 115200 baud) — streaming live INMP441 telemetry directly into the browser.`;
   } else if (isLiveApiActive() && hw.esp32Connected) {
     banner.classList.add("live");
     const bridgeLabel = state.runtimeMode === "docker-bridge" ? "via Local Docker Bridge (127.0.0.1:8080)" : "in Docker Backend";
     banner.innerHTML = `<strong>ESP32 Live Hardware Connected ${esc(bridgeLabel)}</strong> on <code>${esc(hw.serialPort)}</code> — automatic plug-and-play streaming active.`;
+  } else if (state.serial.connected) {
+    banner.innerHTML = `<strong>Web Serial Port Opened</strong> — awaiting FIQ1 frames (if Docker <code>featureiq-backend</code> is also running on <code>ttyACM0</code>, click Disconnect Web Serial so Docker keeps exclusive serial access).`;
   } else {
     banner.innerHTML = state.runtimeMode === "static-pages"
       ? `<strong>GitHub Pages Live Mode:</strong> Start <code>docker compose up -d</code> locally (automatic bridge) <strong>or</strong> click <strong>Connect ESP32 USB (Web Serial)</strong> in Chrome/Edge to stream live hardware directly here.`
@@ -352,11 +361,11 @@ async function renderLiveMonitorView(ws) {
           ${state.runtimeMode === "static-pages"
             ? `<button id="dockerBridgeBtn" class="btn btn-primary">Connect Local Docker Bridge (:8080)</button>`
             : ""}
-          ${state.serial.supported
+          ${state.serial.supported && !(isLiveApiActive() && state.overview?.hardware?.esp32Connected && !state.serial.connected)
             ? `<button id="wsConnectBtn" class="btn ${state.serial.connected ? "btn-danger" : "btn-emerald"}">
                 ${state.serial.connected ? "Disconnect Web Serial" : "Connect ESP32 USB (Web Serial)"}
                </button>`
-            : `<span class="badge badge-warn">Web Serial requires Chrome/Edge on HTTPS</span>`}
+            : (state.serial.supported ? "" : `<span class="badge badge-warn">Web Serial requires Chrome/Edge on HTTPS</span>`)}
           <button id="demoToggleBtn" class="btn btn-primary">${state.demoReplayRunning ? "■ Stop Sample Replay" : "▶ Play Sample Acoustic Demo"}</button>
         </div>
       </div>
@@ -645,6 +654,10 @@ async function tryAutoConnectPairedSerial() {
 
 async function connectWebSerialInteractive() {
   if (!state.serial.supported) return;
+  if (isLiveApiActive() && state.overview?.hardware?.esp32Connected) {
+    alert("Docker backend is already streaming live from " + state.overview.hardware.serialPort + ".\n\nStop Docker (`docker compose down`) before connecting Chrome Web Serial directly so two apps do not compete for the same USB serial port.");
+    return;
+  }
   try {
     const port = await navigator.serial.requestPort({
       filters: [
