@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FeatureIQ — Redirecting to Dashboard</title>
+  <script>
+    (function () {
+      var target = location.pathname.indexOf("/FeatureIQ/") === 0 ? "/FeatureIQ/" : "/";
+      location.replace(target);
+    })();
+  </script>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #090e14; color: #eef4fa; display: grid; place-items: center; min-height: 100vh; }
+    .box { background: #111822; border: 1px solid #243246; border-radius: 12px; padding: 24px; max-width: 460px; text-align: center; }
+    a { color: #00d1b2; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1 style="margin:0 0 8px;font-size:20px;">FeatureIQ Dashboard</h1>
+    <p style="color:#98a9be;margin:0 0 14px;">Redirecting you to the standalone FeatureIQ Monitor...</p>
+    <a href="/FeatureIQ/">Open FeatureIQ Monitor</a>
+  </div>
+</body>
+</html>

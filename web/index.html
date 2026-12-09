@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FeatureIQ — Public Scientific Acoustic &amp; Waveform Cloud Monitor</title>
+  <title>FeatureIQ — Standalone ESP32 Edge AI &amp; Scientific Waveform Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300d1b2'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23061318'%3EFIQ%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -12,8 +13,8 @@
     <div class="brand-group">
       <div class="brand-mark">FIQ</div>
       <div>
-        <h1 class="brand-title">FeatureIQ Cloud Monitor</h1>
-        <p class="brand-sub">Real-Time ESP32 Edge AI, 18-Feature DSP, Explainable AI &amp; Adaptive Baselines</p>
+        <h1 class="brand-title">FeatureIQ Waveform &amp; Edge AI Monitor</h1>
+        <p class="brand-sub">Standalone Browser Web Serial (FIQ1), 18-Feature DSP, Explainable AI &amp; Adaptive Baselines</p>
       </div>
     </div>
 
@@ -24,20 +25,21 @@
         <button class="btn btn-mode" data-mode="RECORDED_SEISMIC">Recorded Seismic</button>
       </div>
       <select id="datasetSelect" class="select-ctrl" aria-label="Select Dataset"></select>
+      <button id="replayToggleBtn" class="btn" title="Pause or resume recorded dataset frame playback">Pause</button>
       <select id="windowSelect" class="select-ctrl" aria-label="Analysis Window">
         <option value="10">10s Window</option>
         <option value="30" selected>30s Window</option>
         <option value="60">60s Window</option>
       </select>
-      <button id="openCloudSettingsBtn" class="btn btn-sky">Cloud Settings</button>
+      <button id="connectEsp32Btn" class="btn btn-teal">Connect ESP32</button>
     </div>
   </header>
 
   <div class="status-strip">
-    <span id="backendPill" class="pill warn"><span class="dot"></span>BACKEND: CONNECTING</span>
-    <span id="hardwarePill" class="pill warn"><span class="dot"></span>ESP32: OFFLINE</span>
+    <span id="hardwarePill" class="pill warn"><span class="dot"></span>ESP32: DISCONNECTED</span>
+    <span id="serialSupportPill" class="pill recorded"><span class="dot"></span>WEB SERIAL: CHECKING</span>
     <span id="originPill" class="pill recorded"><span class="dot"></span>DATA ORIGIN: RECORDED_DATASET</span>
-    <span id="dbPill" class="pill warn"><span class="dot"></span>DB: CHECKING</span>
+    <span id="historyPill" class="pill ok"><span class="dot"></span>INDEXEDDB: 0 SESSIONS</span>
     <span id="sourceMetaPill" class="pill">SOURCE: --</span>
   </div>
 
@@ -71,25 +73,25 @@
     <button class="tab-btn" data-tab="features">18 DSP Features</button>
     <button class="tab-btn" data-tab="anomalies">Anomalies &amp; Adaptive Guard</button>
     <button class="tab-btn" data-tab="reports">Baselines &amp; Reports</button>
-    <button class="tab-btn" data-tab="history">Database History</button>
-    <button class="tab-btn" data-tab="research">Benchmarks &amp; ESP32 Link</button>
+    <button class="tab-btn" data-tab="history">Session History (IndexedDB)</button>
+    <button class="tab-btn" data-tab="research">Benchmarks &amp; ESP32 Setup</button>
   </nav>
 
   <!-- TAB 1: SIGNALS + XAI -->
   <section id="tab-signals" class="tab-panel active">
     <div class="grid-2">
       <div class="card">
-        <h2 class="card-title"><span>Time-Domain Waveform</span><span id="waveMeta" style="font-family:var(--font-mono);font-size:11.5px;">--</span></h2>
+        <h2 class="card-title"><span>Time-Domain Waveform</span><span id="waveMeta" class="mono-meta">--</span></h2>
         <canvas id="waveCanvas" class="chart"></canvas>
       </div>
       <div class="card">
-        <h2 class="card-title"><span>Hann FFT Frequency Spectrum</span><span id="fftMeta" style="font-family:var(--font-mono);font-size:11.5px;">--</span></h2>
+        <h2 class="card-title"><span>Hann FFT Frequency Spectrum</span><span id="fftMeta" class="mono-meta">--</span></h2>
         <canvas id="fftCanvas" class="chart"></canvas>
       </div>
     </div>
     <div class="grid-2" style="margin-top:14px;">
       <div class="card">
-        <h2 class="card-title"><span>Explainable AI (Exact Saabas Feature Drivers)</span><span id="xaiModelLbl" style="font-size:11.5px;color:var(--teal);">--</span></h2>
+        <h2 class="card-title"><span>Explainable AI (Feature Attribution)</span><span id="xaiModelLbl" style="font-size:11.5px;color:var(--teal);">--</span></h2>
         <div id="xaiBars"></div>
         <p id="xaiSummary" style="font-size:12.5px;color:var(--text-secondary);margin-top:10px;font-family:var(--font-mono);"></p>
       </div>
@@ -115,7 +117,7 @@
   <section id="tab-features" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2 class="card-title"><span>All 18 Acoustic &amp; Spectral DSP Features</span><span style="font-size:11.5px;">Python/C++/Java Parity</span></h2>
+        <h2 class="card-title"><span>Extracted Acoustic &amp; Spectral Features</span><span style="font-size:11.5px;">Python/C++/Java Parity</span></h2>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Feature Identifier</th><th>Measured Value</th><th>Physical Description</th></tr></thead>
@@ -124,7 +126,7 @@
         </div>
       </div>
       <div class="card">
-        <h2 class="card-title"><span>6-Sub-Band Energy Distribution</span><span>0 – 8 kHz Octaves</span></h2>
+        <h2 class="card-title"><span>6-Sub-Band Energy Distribution</span><span id="subbandScopeLbl">0 – 8 kHz Octaves</span></h2>
         <div id="subbandBars"></div>
         <div class="insight-box" style="margin-top:14px;">
           <div class="insight-label">Spectral Shape Diagnostics</div>
@@ -138,7 +140,10 @@
   <section id="tab-anomalies" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2 class="card-title"><span>Safeguarded Adaptive Baseline Guard</span><span id="guardStatusLbl" style="color:var(--emerald);">--</span></h2>
+        <h2 class="card-title">
+          <span>Safeguarded Adaptive Baseline Guard</span>
+          <span id="guardStatusLbl" style="color:var(--emerald);">--</span>
+        </h2>
         <div class="grid-2" style="gap:10px;margin-bottom:12px;">
           <div class="insight-box"><div class="insight-label">Baseline Ref Frames</div><div id="guardFrames" class="kpi-val" style="font-size:20px;">0</div></div>
           <div class="insight-box"><div class="insight-label">Poisoning Blocked</div><div id="guardBlocked" class="kpi-val teal" style="font-size:20px;">0</div></div>
@@ -166,45 +171,56 @@
   <section id="tab-reports" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2 class="card-title"><span>Baseline Comparison</span><span id="shiftBadge" class="pill">NO ACTIVE BASELINE</span></h2>
-        <div id="baselineSummary" class="insight-box" style="margin-bottom:12px;">Compare active signal measurements against saved normal profiles.</div>
+        <h2 class="card-title"><span>Baseline Recording &amp; Deviation Analysis</span><span id="shiftBadge" class="pill">NO ACTIVE BASELINE</span></h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
+          <input id="baselineNameInput" class="input-ctrl" style="flex:1;min-width:170px;" placeholder="Baseline label (e.g., Normal_Ambient_Ref)" />
+          <button id="recordBaselineBtn" class="btn btn-teal">Record Baseline</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;">
+          <select id="baselineSelect" class="select-ctrl" style="flex:1;min-width:170px;" aria-label="Saved Baselines">
+            <option value="">No saved baseline active</option>
+          </select>
+          <button id="deleteBaselineBtn" class="btn">Delete</button>
+        </div>
+        <div id="baselineSummary" class="insight-box" style="margin-bottom:12px;">Record a normal-state baseline from the active window to quantify RMS, peak, dominant frequency, spectral centroid, and stability deviations in real time.</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <button id="exportTxtBtn" class="btn btn-teal">Download .TXT Report</button>
           <button id="exportCsvBtn" class="btn btn-sky">Download .CSV Report</button>
-          <button id="adminBaselineBtn" class="btn">Admin: Capture Baseline</button>
         </div>
       </div>
       <div class="card">
-        <h2 class="card-title"><span>Generated Intelligent Analysis Report</span><span id="reportMeta" style="font-family:var(--font-mono);font-size:11.5px;">--</span></h2>
+        <h2 class="card-title"><span>Generated Intelligent Analysis Report</span><span id="reportMeta" class="mono-meta">--</span></h2>
         <pre id="reportPreview" class="code-block" style="max-height:360px;">Loading report preview...</pre>
       </div>
     </div>
   </section>
 
-  <!-- TAB 5: HISTORY -->
+  <!-- TAB 5: INDEXEDDB SESSION HISTORY -->
   <section id="tab-history" class="tab-panel">
     <div class="card">
-      <h2 class="card-title">
-        <span>Database Session &amp; Analysis History</span>
-        <div style="display:flex;gap:8px;align-items:center;">
+      <h2 class="card-title" style="flex-wrap:wrap;gap:8px;">
+        <span>Browser-Local Session History (IndexedDB)</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <select id="historyFilterOrigin" class="select-ctrl" style="padding:4px 8px;font-size:12px;">
             <option value="ALL">All Origins</option>
             <option value="LIVE_HARDWARE">LIVE_HARDWARE Only</option>
             <option value="RECORDED_DATASET">RECORDED_DATASET Only</option>
           </select>
           <button id="refreshHistoryBtn" class="btn" style="padding:5px 10px;">Refresh</button>
+          <button id="exportHistoryCsvBtn" class="btn btn-sky" style="padding:5px 10px;">Export CSV</button>
+          <button id="clearHistoryBtn" class="btn" style="padding:5px 10px;">Clear Local History</button>
         </div>
       </h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Timestamp</th><th>Session ID</th><th>Pipeline</th><th>Origin</th><th>RMS</th><th>Dom Freq</th><th>Prediction</th><th>Saabas XAI</th></tr></thead>
+          <thead><tr><th>Updated</th><th>Session ID</th><th>Pipeline</th><th>Origin</th><th>Source</th><th>Frames</th><th>Mean RMS</th><th>Dom Freq</th><th>Dominant Class</th><th>Stability</th></tr></thead>
           <tbody id="historyBody"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- TAB 6: BENCHMARKS & ESP32 -->
+  <!-- TAB 6: BENCHMARKS & ESP32 SETUP -->
   <section id="tab-research" class="tab-panel">
     <div class="grid-2">
       <div class="card">
@@ -221,16 +237,21 @@
         </div>
       </div>
       <div class="card">
-        <h2 class="card-title"><span>Connect Real ESP32 Hardware Without Port Forwarding</span></h2>
-        <p style="font-size:13px;color:var(--text-secondary);margin-top:0;">
-          Your ESP32 + INMP441 connects via USB serial (<code>/dev/ttyACM0</code>) or LAN Wi-Fi to the lightweight HTTPS bridge on your machine, forwarding authenticated frames outbound over TLS 443 to the cloud backend.
-        </p>
-        <pre class="code-block">export FEATUREIQ_CLOUD_URL="&lt;your-cloud-backend-https-url&gt;"
-export FEATUREIQ_TELEMETRY_TOKEN="&lt;your-render-telemetry-token&gt;"
-./scripts/cloud-bridge.sh</pre>
-        <div class="insight-box" style="margin-top:10px;font-size:12.5px;">
+        <h2 class="card-title"><span>Direct ESP32 USB Connection (Web Serial / FIQ1)</span></h2>
+        <div id="browserCompatBox" class="insight-box" style="margin-bottom:10px;">Checking browser Web Serial capability...</div>
+        <div class="insight-box" style="margin-bottom:10px;">
+          <div class="insight-label">Hardware Wiring &amp; Connection Steps</div>
+          1. Flash <code>firmware/FeatureIQ_ESP32/FeatureIQ_ESP32.ino</code> (115200 baud, FIQ1 JSON protocol, INMP441 SCK=26 / WS=25 / SD=33).<br />
+          2. Plug the ESP32 into USB. Ensure no local serial monitor or Docker container (<code>docker compose down</code>) holds <code>/dev/ttyACM0</code> or <code>COMx</code>.<br />
+          3. Click <strong>Connect ESP32</strong> in the header and select your USB device in Chrome or Edge.
+        </div>
+        <div id="esp32DeviceControls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+          <button id="toggleBuzzerBtn" class="btn" disabled>Enable Hardware Buzzer (GPIO27)</button>
+          <span id="deviceFwMeta" class="mono-meta" style="color:var(--text-secondary);">Device: Offline</span>
+        </div>
+        <div class="insight-box" style="font-size:12.5px;">
           <div class="insight-label">Preserved Academic Architecture</div>
-          Java Swing GUI, Java RMI, JDBC, MySQL 9-table persistence, 18-feature C++/Java/Python parity, and local Docker Compose remain completely intact for campus evaluation.
+          Java Swing GUI, Java RMI, JDBC, MySQL 9-table persistence, Docker Compose, ESP32 firmware, and the Faculty Demo Launcher remain completely intact in the repository for local campus evaluation.
         </div>
       </div>
     </div>
@@ -242,29 +263,6 @@ export FEATUREIQ_TELEMETRY_TOKEN="&lt;your-render-telemetry-token&gt;"
   </footer>
 </div>
 
-<!-- Cloud Settings Modal -->
-<div id="cloudModal" class="modal-backdrop">
-  <div class="modal-card">
-    <h3 style="margin:0 0 8px;">Cloud Backend &amp; Admin Configuration</h3>
-    <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 12px;">
-      Public read-only monitoring requires no credentials. Optionally point this browser at a custom cloud backend URL or enter an admin bearer token (held in session memory only).
-    </p>
-    <div style="display:grid;gap:10px;">
-      <label style="font-size:12px;color:var(--text-secondary);">Cloud Backend HTTPS URL
-        <input id="apiBaseInput" class="input-ctrl" style="width:100%;margin-top:4px;" placeholder="https://featureiq-cloud-backend.onrender.com" />
-      </label>
-      <label style="font-size:12px;color:var(--text-secondary);">Optional Admin Bearer Token (Protected Controls Only)
-        <input id="adminTokenInput" type="password" class="input-ctrl" style="width:100%;margin-top:4px;" placeholder="Leave empty for read-only visitor mode" />
-      </label>
-    </div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
-      <button id="closeModalBtn" class="btn">Cancel</button>
-      <button id="saveCloudBtn" class="btn btn-teal">Save &amp; Reconnect</button>
-    </div>
-  </div>
-</div>
-
-<script src="./config.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

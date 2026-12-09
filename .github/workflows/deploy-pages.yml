@@ -1,4 +1,4 @@
-name: Deploy FeatureIQ Public Dashboard to GitHub Pages
+name: Deploy FeatureIQ Standalone Dashboard to GitHub Pages
 
 on:
   push:
@@ -28,13 +28,11 @@ jobs:
       - name: Checkout FeatureIQ
         uses: actions/checkout@v4
 
-      - name: Inject Configured Cloud API URL (Non-Secret Public Endpoint)
-        env:
-          FEATUREIQ_CLOUD_API_URL: ${{ vars.FEATUREIQ_CLOUD_API_URL }}
+      - name: Verify Static Bundle Assets
         run: |
-          if [ -n "${FEATUREIQ_CLOUD_API_URL}" ]; then
-            printf 'window.FEATUREIQ_CONFIG = Object.freeze({\n  defaultApiBase: "%s",\n  repositoryUrl: "https://github.com/siddharth070707/FeatureIQ"\n});\n' "${FEATUREIQ_CLOUD_API_URL}" > web/config.js
-          fi
+          for f in web/index.html web/404.html web/.nojekyll web/styles.css web/app.js web/dsp-engine.js web/serial-client.js web/db.js web/data/recorded_clips.json web/data/benchmarks.json web/data/fallback_preview.json web/models/acoustic_enhanced_tree.json web/models/seismic_tree.json; do
+            test -f "$f" || { echo "Missing required Pages file: $f"; exit 1; }
+          done
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
