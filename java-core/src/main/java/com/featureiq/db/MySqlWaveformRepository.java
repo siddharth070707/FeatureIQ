@@ -49,6 +49,7 @@ public class MySqlWaveformRepository implements WaveformRepository {
     }
 
     public Connection openConnection() throws SQLException {
+        DriverManager.setLoginTimeout(6);
         return DriverManager.getConnection(config.jdbcUrl(), config.username(), config.password());
     }
 
@@ -56,7 +57,7 @@ public class MySqlWaveformRepository implements WaveformRepository {
         Connection conn;
         while ((conn = pool.poll()) != null) {
             try {
-                if (!conn.isClosed() && conn.isValid(1)) {
+                if (!conn.isClosed() && conn.isValid(2)) {
                     conn.setAutoCommit(true);
                     return conn;
                 }
@@ -75,12 +76,41 @@ public class MySqlWaveformRepository implements WaveformRepository {
             if (!conn.getAutoCommit()) {
                 conn.setAutoCommit(true);
             }
-            if (!conn.isClosed() && pool.offer(conn)) {
+            if (!conn.isClosed() && conn.isValid(1) && pool.offer(conn)) {
                 return;
             }
         } catch (SQLException ignored) {
         }
         closeQuietly(conn);
+    }
+
+    public void evictBrokenPoolConnections() {
+        Connection c;
+        while ((c = pool.poll()) != null) {
+            closeQuietly(c);
+        }
+    }
+
+    public boolean waitForConnectionWithRetry(int maxAttempts, long initialBackoffMs) {
+        if (!config.configured()) {
+            return false;
+        }
+        int attempts = Math.max(1, maxAttempts);
+        long delayMs = Math.max(100L, initialBackoffMs);
+        for (int i = 1; i <= attempts; i++) {
+            if (testConnection()) {
+                return true;
+            }
+            if (i < attempts) {
+                try {
+                    Thread.sleep(Math.min(5_000L, delayMs * i));
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            }
+        }
+        return false;
     }
 
     private static void closeQuietly(Connection conn) {

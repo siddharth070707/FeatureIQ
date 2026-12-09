@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="860" fill="#ffffff"/>
+  <rect x="20" y="20" width="1560" height="820" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+
+  <text x="800" y="62" text-anchor="middle" font-size="26" font-weight="bold" fill="#0f172a">FeatureIQ — Public Cloud &amp; Local Hardware Architecture</text>
+  <text x="800" y="90" text-anchor="middle" font-size="14.5" fill="#475569">GitHub Pages HTTPS UI + Render Docker Java Backend + TiDB Cloud Starter (MySQL TLS) + Zero-Port-Forward ESP32 Bridge</text>
+
+  <!-- Public Visitors / GitHub Pages -->
+  <rect x="55" y="135" width="380" height="310" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <rect x="55" y="135" width="380" height="44" rx="12" fill="#2563eb"/>
+  <text x="245" y="164" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">Public Web Dashboard (GitHub Pages)</text>
+  <text x="245" y="206" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e3a8a">siddharth070707.github.io/FeatureIQ/</text>
+  <text x="80" y="238" font-size="12.5" fill="#1e293b">- 24/7 static HTTPS (works when laptop off)</text>
+  <text x="80" y="262" font-size="12.5" fill="#1e293b">- Live ESP32, Acoustic &amp; Seismic modes</text>
+  <text x="80" y="286" font-size="12.5" fill="#1e293b">- Waveform + Hann FFT + 18 features + XAI</text>
+  <text x="80" y="310" font-size="12.5" fill="#1e293b">- Adaptive guard, baselines &amp; TXT/CSV export</text>
+  <text x="80" y="334" font-size="12.5" fill="#1e293b">- Verified static fallback during cold starts</text>
+  <text x="80" y="366" font-size="12" font-weight="bold" fill="#047857">$0/month | GitHub Actions CD</text>
+
+  <!-- Local ESP32 + Cloud Bridge -->
+  <rect x="55" y="485" width="380" height="315" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+  <rect x="55" y="485" width="380" height="44" rx="12" fill="#d97706"/>
+  <text x="245" y="514" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">ESP32 + Cloud Uplink Bridge</text>
+  <text x="80" y="556" font-size="12.5" fill="#1e293b">- ESP32-WROOM-32 + INMP441 (/dev/ttyACM0</text>
+  <text x="80" y="578" font-size="12.5" fill="#1e293b">  or LAN Wi-Fi TCP 47891)</text>
+  <text x="80" y="606" font-size="12.5" fill="#1e293b">- CloudTelemetryUplink / cloud-bridge.sh</text>
+  <text x="80" y="630" font-size="12.5" fill="#1e293b">- Outbound HTTPS POST + Bearer Token</text>
+  <text x="80" y="654" font-size="12.5" fill="#1e293b">- Zero router port forwarding required</text>
+  <text x="80" y="678" font-size="12.5" fill="#1e293b">- Exponential backoff + hot-plug reconnect</text>
+  <text x="80" y="710" font-size="12" font-weight="bold" fill="#0f766e">Preserves local Swing + RMI + Docker Stack</text>
+
+  <!-- Render Cloud Java Backend -->
+  <rect x="540" y="135" width="520" height="665" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5"/>
+  <rect x="540" y="135" width="520" height="46" rx="12" fill="#0f766e"/>
+  <text x="800" y="164" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">Render Free Web Service (Docker Java 21)</text>
+  <text x="800" y="205" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0f766e">FeatureIQCloudServer (:8080 behind Render HTTPS)</text>
+
+  <rect x="568" y="226" width="464" height="135" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="586" y="252" font-size="13.5" font-weight="bold" fill="#0f172a">Public Read-Only &amp; Demo Endpoints</text>
+  <text x="586" y="276" font-size="12" fill="#334155">- GET /api/health, /api/state, /api/benchmarks</text>
+  <text x="586" y="298" font-size="12" fill="#334155">- GET /api/history, /api/reports/export?format=txt|csv</text>
+  <text x="586" y="320" font-size="12" fill="#334155">- POST /api/demo/replay (Recorded Acoustic / Seismic)</text>
+  <text x="586" y="342" font-size="11.5" font-weight="bold" fill="#047857">Strict CORS + Never Fabricates Offline Live Hardware</text>
+
+  <rect x="568" y="382" width="464" height="130" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+  <text x="586" y="408" font-size="13.5" font-weight="bold" fill="#0f172a">Authenticated Write Endpoints (Constant-Time Bearer)</text>
+  <text x="586" y="432" font-size="12" fill="#334155">- POST /api/telemetry/ingest (FEATUREIQ_TELEMETRY_TOKEN)</text>
+  <text x="586" y="454" font-size="12" fill="#334155">- POST /api/admin/baseline (FEATUREIQ_ADMIN_TOKEN)</text>
+  <text x="586" y="478" font-size="11.5" font-weight="bold" fill="#b45309">RMI (1099), MySQL (3306/4000) &amp; noVNC NEVER exposed</text>
+
+  <rect x="568" y="532" width="464" height="142" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+  <text x="586" y="558" font-size="13.5" font-weight="bold" fill="#0f172a">Reused Academic Java DSP &amp; AI Core</text>
+  <text x="586" y="582" font-size="12" fill="#334155">- WaveformProcessor (512-pt Hann FFT, 18 features)</text>
+  <text x="586" y="604" font-size="12" fill="#334155">- WaveformClassifier (Exact Saabas XAI attribution)</text>
+  <text x="586" y="626" font-size="12" fill="#334155">- AnomalyDetector (MAD + 6-band + 3-of-5 + Guard)</text>
+  <text x="586" y="648" font-size="12" fill="#334155">- WindowAnalyzer, BaselineManager, ReportGenerator</text>
+
+  <rect x="568" y="694" width="464" height="84" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="586" y="720" font-size="13" font-weight="bold" fill="#0f172a">AutoReconnectingRepository (JDBC Resilience)</text>
+  <text x="586" y="742" font-size="12" fill="#134e4a">Retries startup delays &amp; promotes buffered fallback to MySQL</text>
+  <text x="586" y="762" font-size="11.5" fill="#0f766e">$0/mo | 512 MB RAM (-Xmx288m) | 15m idle sleep</text>
+
+  <!-- TiDB Cloud Serverless -->
+  <rect x="1155" y="135" width="390" height="665" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+  <rect x="1155" y="135" width="390" height="46" rx="12" fill="#7c3aed"/>
+  <text x="1350" y="164" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">TiDB Cloud Starter (MySQL TLS)</text>
+  <text x="1180" y="210" font-size="13" font-weight="bold" fill="#5b21b6">Port 4000 | sslMode=VERIFY_CA</text>
+  <text x="1180" y="242" font-size="12.5" fill="#1e293b">- 5 GiB persistent storage ($0/mo spend cap)</text>
+  <text x="1180" y="266" font-size="12.5" fill="#1e293b">- 50M Request Units / month free</text>
+  <text x="1180" y="290" font-size="12.5" fill="#1e293b">- 100% MySQL 8.0 wire protocol compatible</text>
+
+  <rect x="1180" y="325" width="340" height="315" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="1200" y="352" font-size="13.5" font-weight="bold" fill="#0f172a">9 Persistent InnoDB Tables</text>
+  <text x="1200" y="378" font-size="12" fill="#334155">1. devices</text>
+  <text x="1200" y="402" font-size="12" fill="#334155">2. waveform_sessions</text>
+  <text x="1200" y="426" font-size="12" fill="#334155">3. waveform_features</text>
+  <text x="1200" y="450" font-size="12" fill="#334155">4. classification_results</text>
+  <text x="1200" y="474" font-size="12" fill="#334155">5. anomaly_events</text>
+  <text x="1200" y="498" font-size="12" fill="#334155">6. anomaly_episodes</text>
+  <text x="1200" y="522" font-size="12" fill="#334155">7. baseline_profiles</text>
+  <text x="1200" y="546" font-size="12" fill="#334155">8. analysis_reports</text>
+  <text x="1200" y="570" font-size="12" fill="#334155">9. frame_research_metrics (XAI)</text>
+  <text x="1200" y="610" font-size="11.5" font-weight="bold" fill="#047857">Non-destructive schema migrations</text>
+
+  <rect x="1180" y="665" width="340" height="110" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="1200" y="692" font-size="13" font-weight="bold" fill="#5b21b6">Dataset Redistribution</text>
+  <text x="1200" y="716" font-size="11.5" fill="#334155">ESC-50: CC BY-NC 3.0</text>
+  <text x="1200" y="736" font-size="11.5" fill="#334155">MIMII 0 dB: CC BY-SA 4.0</text>
+  <text x="1200" y="756" font-size="11.5" fill="#334155">EarthScope FDSN: CC0 Open Access</text>
+
+  <!-- Connections -->
+  <line x1="435" y1="290" x2="538" y2="290" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <text x="486" y="278" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e40af">HTTPS REST</text>
+  <line x1="435" y1="610" x2="538" y2="445" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+  <text x="486" y="510" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#92400e">Bearer POST</text>
+  <line x1="1060" y1="736" x2="1153" y2="495" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="1108" y="605" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f766e">JDBC TLS</text>
+</svg>

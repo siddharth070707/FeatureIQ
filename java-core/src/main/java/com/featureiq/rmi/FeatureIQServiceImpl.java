@@ -9,6 +9,8 @@ import com.featureiq.backend.Fiq1ProtocolParser;
 import com.featureiq.backend.FrameProcessingQueue;
 import com.featureiq.backend.WaveformHistoryStore;
 import com.featureiq.backend.WifiManagementModels;
+import com.featureiq.cloud.CloudTelemetryUplink;
+import com.featureiq.db.AutoReconnectingRepository;
 import com.featureiq.db.DbConfig;
 import com.featureiq.db.InMemoryWaveformRepository;
 import com.featureiq.db.MySqlWaveformRepository;
@@ -86,6 +88,7 @@ public class FeatureIQServiceImpl extends UnicastRemoteObject
     private final Esp32WifiBridge wifiBridge;
     private final Esp32SerialBridge serialBridge;
     private final WaveformRepository repository;
+    private final CloudTelemetryUplink cloudUplink = CloudTelemetryUplink.fromEnvironment();
 
     private final AtomicBoolean workerRunning = new AtomicBoolean(true);
     private final AtomicBoolean replayRunning = new AtomicBoolean(false);
@@ -169,11 +172,7 @@ public class FeatureIQServiceImpl extends UnicastRemoteObject
     private static WaveformRepository selectRepository() {
         DbConfig cfg = DbConfig.load();
         if (cfg.configured()) {
-            MySqlWaveformRepository mysqlRepo = new MySqlWaveformRepository(cfg);
-            if (mysqlRepo.testConnection()) {
-                return mysqlRepo;
-            }
-            return new InMemoryWaveformRepository("MySQL connection failed; check credentials/schema");
+            return new AutoReconnectingRepository(cfg);
         }
         return new InMemoryWaveformRepository("MySQL credentials not configured");
     }
@@ -313,6 +312,11 @@ public class FeatureIQServiceImpl extends UnicastRemoteObject
         windowAnalyzer.record(record);
         repository.saveAnalysisRecord(record);
         framesProcessed.incrementAndGet();
+        if (cloudUplink.isEnabled() && frame.getDataOrigin() == DataOrigin.LIVE_HARDWARE
+                && (wifiBridge.isConnected() || serialBridge.isConnected())) {
+            String tMode = wifiBridge.isConnected() ? "WIFI_TO_CLOUD" : "USB_TO_CLOUD";
+            cloudUplink.enqueueIfLive(frame, tMode, wifiBridge.isConnected() ? wifiBridge.getLastRssi() : 0);
+        }
 
         double elapsedMicros = (System.nanoTime() - startNano) / 1000.0;
         avgProcessingMicros = avgProcessingMicros == 0.0
@@ -1085,6 +1089,10 @@ public class FeatureIQServiceImpl extends UnicastRemoteObject
         return generateAndPersistReport("ON_DEMAND");
     }
 
+    public AnomalyDetector.GuardDiagnostics getGuardDiagnostics(PipelineType pipelineType) {
+        return anomalyDetector.getDiagnostics(pipelineType == null ? PipelineType.ACOUSTIC : pipelineType);
+    }
+
     public void shutdown() {
         autoDetectEnabled.set(false);
         if (autoDetectThread != null) {
@@ -1095,7 +1103,14 @@ public class FeatureIQServiceImpl extends UnicastRemoteObject
         } catch (RemoteException ignored) {
         }
         wifiBridge.shutdown();
+        cloudUplink.close();
         workerRunning.set(false);
         consumerThread.interrupt();
+        if (repository instanceof AutoCloseable closeable) {
+            try {
+                closeable.close();
+            } catch (Exception ignored) {
+            }
+        }
     }
 }

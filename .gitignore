@@ -12,8 +12,12 @@ __pycache__/
 *.pyo
 *.egg-info/
 
-# Datasets raw large downloads (keep metadata & sample slices tracked if small)
+# Datasets raw large downloads (keep replay slices & manifests tracked)
 datasets/raw/
+datasets/mimii/fan/
+datasets/mimii/pump/
+datasets/mimii/slider/
+datasets/mimii/valve/
 *.zip
 *.tar.gz
 
@@ -42,6 +46,7 @@ dist/
 wifi_secrets.h
 .env
 .env.docker
+.env.cloud
 *.key
 *.pem
 *.sql.gz

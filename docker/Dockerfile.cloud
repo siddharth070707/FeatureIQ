@@ -1,0 +1,37 @@
+# Lightweight cloud deployment container for FeatureIQ Java Backend (Render Free Tier: 512 MB RAM)
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
+
+WORKDIR /build
+COPY pom.xml .
+COPY java-core/pom.xml java-core/pom.xml
+COPY dashboard/pom.xml dashboard/pom.xml
+
+RUN mvn -B -pl java-core dependency:go-offline
+
+COPY java-core/src java-core/src
+COPY edge-ai/models edge-ai/models
+
+RUN mvn -B -pl java-core package -DskipTests && \
+    mvn -B -pl java-core dependency:copy-dependencies -DoutputDirectory=/build/java-core/target/dependency
+
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+RUN mkdir -p /app/libs /app/datasets /app/edge-ai/models
+
+COPY --from=builder /build/java-core/target/featureiq-core-1.0.0.jar /app/featureiq-core.jar
+COPY --from=builder /build/java-core/target/dependency/*.jar /app/libs/
+COPY datasets/acoustic/replay /app/datasets/acoustic/replay
+COPY datasets/mimii/replay /app/datasets/mimii/replay
+COPY datasets/seismic/replay /app/datasets/seismic/replay
+COPY edge-ai/models /app/edge-ai/models
+
+ENV PORT=8080 \
+    FEATUREIQ_ALLOWED_ORIGINS=https://siddharth070707.github.io,http://localhost:8080,http://127.0.0.1:8080
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD curl -sf http://127.0.0.1:${PORT:-8080}/api/health >/dev/null || exit 1
+
+CMD ["sh", "-c", "exec java -Xms64m -Xmx288m -XX:+UseSerialGC -cp /app/featureiq-core.jar:/app/libs/* com.featureiq.cloud.FeatureIQCloudServer"]

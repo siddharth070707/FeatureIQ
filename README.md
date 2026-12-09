@@ -42,6 +42,17 @@ See [docs/RESEARCH_BENCHMARK_REPORT.md](docs/RESEARCH_BENCHMARK_REPORT.md) for v
 
 ---
 
+## Public Web Dashboard & Free Cloud Deployment
+
+- **Public GitHub Pages Dashboard**: **[https://siddharth070707.github.io/FeatureIQ/](https://siddharth070707.github.io/FeatureIQ/)**
+- **Cloud Architecture (`$0/month` No-Credit-Card Tiers)**:
+  - **Frontend (`web/`)**: Dark teal responsive monitoring UI supporting `Live ESP32 Monitoring`, `Recorded Acoustic Analysis`, and `Recorded Seismic Analysis`, built-in fallback preview for cold starts, and `.txt`/`.csv` report downloads via GitHub Actions (`.github/workflows/deploy-pages.yml`).
+  - **Java Cloud Backend (`FeatureIQCloudServer` + `docker/Dockerfile.cloud` + `render.yaml`)**: Reuses existing 18-feature DSP, Saabas XAI, safeguarded adaptive baselines, and report generation with Bearer-authenticated telemetry (`POST /api/telemetry/ingest`) and admin routes (`POST /api/admin/baseline`).
+  - **Persistent Cloud DB (`AutoReconnectingRepository` + `DbConfig`)**: Connects via TLS JDBC (`sslMode=VERIFY_CA`) to TiDB Cloud Starter (MySQL-compatible, 5 GiB free) or any MySQL 8 instance with startup retries and automatic recovery from temporary fallback.
+  - **Live ESP32 Bridge (`./scripts/cloud-bridge.sh`)**: Forwards live USB/Wi-Fi ESP32 telemetry outbound over HTTPS without router port forwarding. See [docs/CLOUD_DEPLOYMENT.md](docs/CLOUD_DEPLOYMENT.md).
+
+---
+
 ## Plug-and-Play Docker Compose Quick Start
 
 Run FeatureIQ with zero local Java, Maven, MySQL, Python, or Arduino IDE setup:

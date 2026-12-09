@@ -1,0 +1,26 @@
+# Render Blueprint for FeatureIQ Java Cloud Backend (Free Tier, No Auto-Billing)
+services:
+  - type: web
+    name: featureiq-cloud-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./docker/Dockerfile.cloud
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: FEATUREIQ_ALLOWED_ORIGINS
+        value: https://siddharth070707.github.io
+      - key: FEATUREIQ_DB_URL
+        sync: false
+      - key: FEATUREIQ_DB_USER
+        sync: false
+      - key: FEATUREIQ_DB_PASSWORD
+        sync: false
+      - key: FEATUREIQ_TELEMETRY_TOKEN
+        generateValue: true
+      - key: FEATUREIQ_ADMIN_TOKEN
+        generateValue: true

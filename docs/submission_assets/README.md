@@ -27,6 +27,7 @@ All files in this directory are genuine captures from the upgraded FeatureIQ Swi
 | `09_java_rmi_interaction.svg` / `.png` | Java RMI sequence diagram covering non-blocking `SwingWorker` polls, `WifiBridge`, `WaveformWindowAnalyzer`, `BaselineManager`, `ReportGenerator`, `frame_research_metrics`, and JDBC persistence. |
 | `10_database_er_diagram.svg` / `.png` | Entity-Relationship diagram for all **9 MySQL tables** (`devices`, `waveform_sessions`, `waveform_features`, `classification_results`, `anomaly_events`, `anomaly_episodes`, `baseline_profiles`, `analysis_reports`, `frame_research_metrics`). |
 | `11_docker_plug_and_play_architecture.svg` / `.png` | 3-container Docker Compose deployment (`featureiq-mysql`, `featureiq-backend` with MIMII/ESC-50/EarthScope datasets, `featureiq-dashboard` noVNC) with Wi-Fi Discovery / Manual IP fallback and USB `/host-dev` support. |
+| `12_cloud_deployment_architecture.svg` / `.png` | Public cloud architecture covering GitHub Pages HTTPS UI (`web/`), Render Free Docker Java Backend (`FeatureIQCloudServer`), TiDB Cloud Starter MySQL TLS, and zero-port-forward ESP32 bridge. |
 
 ## 3. Sample Generated Reports (Actual Replay Output)
 - [`sample_analysis_report.txt`](sample_analysis_report.txt)
