@@ -24,6 +24,8 @@ public class FeatureIQDashboardMain {
         String captureOut = null;
         Double requestedZoom = null;
         int captureTab = 0;
+        boolean captureBaseline = false;
+        boolean captureReport = false;
 
         for (String arg : args) {
             if (arg.startsWith("--capture-mode=")) {
@@ -35,12 +37,18 @@ public class FeatureIQDashboardMain {
                 requestedZoom = Math.max(1.0, Math.min(2.0, Double.parseDouble(val) / 100.0));
             } else if (arg.startsWith("--capture-tab=")) {
                 captureTab = Integer.parseInt(arg.substring("--capture-tab=".length()).trim());
+            } else if ("--capture-baseline".equals(arg)) {
+                captureBaseline = true;
+            } else if ("--capture-report".equals(arg)) {
+                captureReport = true;
             }
         }
 
         final String finalCaptureMode = captureMode;
         final String finalCaptureOut = captureOut;
         final int finalCaptureTab = captureTab;
+        final boolean finalCaptureBaseline = captureBaseline;
+        final boolean finalCaptureReport = captureReport;
         final double initialZoom = requestedZoom != null ? requestedZoom : HiDpiSupport.detectDefaultDashboardZoom();
 
         SwingUtilities.invokeLater(() -> {
@@ -64,23 +72,43 @@ public class FeatureIQDashboardMain {
                     OperatingMode mode = "SEISMIC".equalsIgnoreCase(finalCaptureMode)
                             ? OperatingMode.RECORDED_SEISMIC_ANALYSIS
                             : OperatingMode.RECORDED_ACOUSTIC_REPLAY;
-                    String match = "SEISMIC".equalsIgnoreCase(finalCaptureMode) ? "surface" : "TONAL_ALARM";
+                    String match = "SEISMIC".equalsIgnoreCase(finalCaptureMode)
+                            ? "surface"
+                            : ("MIMII".equalsIgnoreCase(finalCaptureMode) ? "MIMII_fan_abnormal" : "TONAL_ALARM");
                     frame.selectBottomTab(finalCaptureTab);
                     frame.selectModeAndDataset(mode, match);
                     frame.startAcquisitionAsync();
 
                     Timer snapTimer = new Timer(2200, snapEvt -> {
                         ((Timer) snapEvt.getSource()).stop();
-                        try {
-                            frame.captureScreenshot(new File(finalCaptureOut));
-                        } catch (Exception ex) {
-                            ex.printStackTrace();
-                        } finally {
-                            frame.stopAcquisitionAsync();
-                            frame.shutdown();
-                            frame.dispose();
-                            System.exit(0);
-                        }
+                        new Thread(() -> {
+                            try {
+                                if (finalCaptureBaseline) {
+                                    frame.getService().recordBaseline(
+                                            "Normal_Reference", "Captured reference profile during automated demo check");
+                                }
+                                if (finalCaptureReport) {
+                                    frame.getService().generateAnalysisReportNow();
+                                }
+                                if (finalCaptureBaseline || finalCaptureReport) {
+                                    Thread.sleep(1500);
+                                }
+                            } catch (Exception ex) {
+                                ex.printStackTrace();
+                            }
+                            SwingUtilities.invokeLater(() -> {
+                                try {
+                                    frame.captureScreenshot(new File(finalCaptureOut));
+                                } catch (Exception ex) {
+                                    ex.printStackTrace();
+                                } finally {
+                                    frame.stopAcquisitionAsync();
+                                    frame.shutdown();
+                                    frame.dispose();
+                                    System.exit(0);
+                                }
+                            });
+                        }, "CaptureHook").start();
                     });
                     snapTimer.setRepeats(false);
                     snapTimer.start();

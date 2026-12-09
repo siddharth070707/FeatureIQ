@@ -9,7 +9,7 @@ import java.util.Arrays;
  */
 public class FrequencySpectrum implements Serializable {
     @Serial
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 2L;
 
     private final double sampleRateHz;
     private final int fftSize;
@@ -23,6 +23,9 @@ public class FrequencySpectrum implements Serializable {
     private final double bandEnergyLowRatio;
     private final double bandEnergyMidRatio;
     private final double bandEnergyHighRatio;
+    private final double[] subBandEnergyRatios;
+    private final double spectralFlatness;
+    private final double spectralRolloffHz;
 
     public FrequencySpectrum(
             double sampleRateHz,
@@ -37,6 +40,31 @@ public class FrequencySpectrum implements Serializable {
             double bandEnergyLowRatio,
             double bandEnergyMidRatio,
             double bandEnergyHighRatio) {
+        this(sampleRateHz, fftSize, frequenciesHz, magnitudes, dominantFrequencyHz, dominantMagnitude,
+                spectralCentroidHz, spectralBandwidthHz, spectralEnergy, bandEnergyLowRatio,
+                bandEnergyMidRatio, bandEnergyHighRatio,
+                new double[]{bandEnergyLowRatio * 0.5, bandEnergyLowRatio * 0.5,
+                        bandEnergyMidRatio * 0.5, bandEnergyMidRatio * 0.5,
+                        bandEnergyHighRatio * 0.5, bandEnergyHighRatio * 0.5},
+                0.0, 0.0);
+    }
+
+    public FrequencySpectrum(
+            double sampleRateHz,
+            int fftSize,
+            double[] frequenciesHz,
+            double[] magnitudes,
+            double dominantFrequencyHz,
+            double dominantMagnitude,
+            double spectralCentroidHz,
+            double spectralBandwidthHz,
+            double spectralEnergy,
+            double bandEnergyLowRatio,
+            double bandEnergyMidRatio,
+            double bandEnergyHighRatio,
+            double[] subBandEnergyRatios,
+            double spectralFlatness,
+            double spectralRolloffHz) {
         this.sampleRateHz = sampleRateHz;
         this.fftSize = fftSize;
         this.frequenciesHz = Arrays.copyOf(frequenciesHz, frequenciesHz.length);
@@ -49,6 +77,11 @@ public class FrequencySpectrum implements Serializable {
         this.bandEnergyLowRatio = bandEnergyLowRatio;
         this.bandEnergyMidRatio = bandEnergyMidRatio;
         this.bandEnergyHighRatio = bandEnergyHighRatio;
+        this.subBandEnergyRatios = subBandEnergyRatios == null
+                ? new double[6]
+                : Arrays.copyOf(subBandEnergyRatios, 6);
+        this.spectralFlatness = spectralFlatness;
+        this.spectralRolloffHz = spectralRolloffHz;
     }
 
     public double getSampleRateHz() {
@@ -97,5 +130,17 @@ public class FrequencySpectrum implements Serializable {
 
     public double getBandEnergyHighRatio() {
         return bandEnergyHighRatio;
+    }
+
+    public double[] getSubBandEnergyRatios() {
+        return Arrays.copyOf(subBandEnergyRatios, subBandEnergyRatios.length);
+    }
+
+    public double getSpectralFlatness() {
+        return spectralFlatness;
+    }
+
+    public double getSpectralRolloffHz() {
+        return spectralRolloffHz;
     }
 }

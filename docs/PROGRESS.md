@@ -1,47 +1,21 @@
-# FeatureIQ Autonomous Development Progress
+# FeatureIQ Development & Upgrade Progress
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
-## Phase Status Overview
+## Upgrade Summary (Intelligent Wireless Acoustic & Waveform Analysis System)
 
-| Phase | Title | Status | Notes |
-|---|---|---|---|
-| Phase 1 | Automatic Workspace Creation | COMPLETED | Workspace `~/FeatureIQ` created; Java 25, Maven 3.9.12, Python 3.14, MySQL, `arduino-cli` 1.6.0 inspected |
-| Phase 2 | Waveform Intelligence Engine | COMPLETED | `WaveformProcessor`, `FastFourierTransform`, `SignalSegment`, `AnomalyDetector`; 5/5 JUnit tests passing |
-| Phase 3 | Machine Learning & Edge AI | COMPLETED | Downloaded ESC-50 (80 clips, 16 kHz) & EarthScope FDSN (12 traces, 100 Hz); trained & exported JSON + ESP32 C++ trees; 4630/4630 C++/JSON parity verified |
-| Phase 4 | Java Backend & Data Structures | COMPLETED | `CircularWaveformBuffer`, `AnomalyPriorityQueue`, `ClassificationFeatureLookup`, `WaveformHistoryStore`, `FrameProcessingQueue`, `Esp32SerialBridge`, Java RMI server/interfaces |
-| Phase 5 | MySQL Database & JDBC | COMPLETED | Live MySQL `featureiq` schema initialized (`scripts/init-db.sh`), `'featureiq_user'@'localhost'` configured in `database/db.properties`, JDBC persistence + restart hydration verified |
-| Phase 6 | Java Swing Dashboard | COMPLETED | Dark-themed HiDPI-aware `FeatureIQDashboardFrame` with `100%–200%` UI zoom, `DB: MYSQL CONNECTED` status, non-blocking `SwingWorker` RMI polling, and genuine screenshots |
-| Phase 7 | ESP32 Firmware | COMPLETED | `FeatureIQ_ESP32.ino` + `feature_extractor.h` + `edge_ai_model.h` compiled with `arduino-cli` |
-| Phase 8 | End-to-End Integration | COMPLETED | Recorded acoustic & seismic replay via RMI verified; cross-language C++/Python DSP verified |
-| Phase 9 | Automated Build, Test & Debug | COMPLETED | `setup.sh`, `build.sh`, `test.sh`, `run.sh`, `init-db.sh` created and verified |
-| Phase 10 | Documentation & Submission Record | COMPLETED | `README.md`, `PROJECT_REPORT.md`, `DOCKER_DEPLOYMENT.md`, `VIVA_GUIDE.md`, `edge-ai/MODEL_CARD.md`, genuine screenshots & high-res SVG/PNG diagrams in `docs/submission_assets/` |
-| Phase 11 | Autonomous Progress Tracking | COMPLETED | `docs/PROGRESS.md`, `docs/RETURN_CHECKLIST.md`, `docs/REQUIREMENTS_CHECKLIST.md` updated |
-| Phase 12 | Portable Plug-and-Play Docker Deployment & Browser Demo Center | COMPLETED | Multi-container `docker-compose.yml` (`featureiq-mysql`, `featureiq-backend`, `featureiq-dashboard` noVNC `:6080`, `featureiq-demo-center` read-only portal `:8080`), non-privileged `/host-dev` + `c 166/188` cgroup rules, `FIQ1` auto-detection, live `ESP32-INMP441-01` streaming, and USB hot-plug disconnect/reconnect verified |
-
-## Dependencies Installed
-
-- Project-local Python virtual environment: `edge-ai/.venv` (`numpy`, `scipy`, `scikit-learn`, `requests`, `obspy`).
-- Maven dependencies cached locally: `com.google.code.gson:gson:2.11.0`, `com.mysql:mysql-connector-j:9.1.0`, `com.fazecast:jSerialComm:2.11.0`, `org.junit.jupiter:junit-jupiter:5.11.4`.
-
-## Build & Test Status
-
-- **Maven Build (`mvn install`)**: `featureiq-parent`, `featureiq-core`, and `featureiq-dashboard` build cleanly.
-- **Java Tests (`mvn test`)**: 14/14 tests pass, 0 skipped (`WaveformProcessorTest`: 5, `BackendDataStructuresAndRmiTest`: 6, `EndToEndIntegrationTest`: 1, `MySqlConfigAndFallbackTest`: 2 including live MySQL insert/retrieval/restart persistence).
-- **ESP32 Firmware (`arduino-cli compile --fqbn esp32:esp32:esp32`)**: Compiles cleanly (`326,793` bytes flash / 24%, `32,672` bytes global RAM / 9%).
-
-## Errors Encountered & Resolved
-
-1. **EarthScope seismic query missing stations**: Initial station queries for `TUC`, `TATO`, `INCN`, `ULN` on `00.HHZ` returned empty/unknown format; switched to verified `IU.ANMO`, `IU.HRV`, `IU.COR`, `IU.MAJO` `00.HHZ` channels covering all 3 seismic classes in both train and test splits.
-2. **Dashboard RMI classpath resolution during standalone launch**: `mvn -pl dashboard dependency:build-classpath` required `featureiq-core` to be installed in `~/.m2`; fixed by running `mvn install` and adding `build.sh` step. Also fixed `JTabbedPane` selected tab contrast in dark theme and async startup synchronization in `FeatureIQDashboardMain`.
-3. **ESP32 C++ float32 band-energy underflow on ultra-quiet frames**: `tests/verify_end_to_end.py` caught `total_energy > 1e-9f` zeroing out band ratios on `rms ~ 4e-5` frames; lowered guard to `1e-24f` in `firmware/FeatureIQ_ESP32/feature_extractor.h`.
+| Stage | Status | Highlights & Verification |
+|---|---|---|
+| **Backup & Tool Audit** | COMPLETED | Full pre-upgrade archive created at `/home/nikhil/FeatureIQ_pre_upgrade_20261208.tar.gz`; unrelated repos (`/home/nikhil/GerSeed`, `RESQ-AI`) verified untouched; toolchains & plugins audited. |
+| **Stage 1: Cleanup** | COMPLETED | Stopped/removed `featureiq-demo-center` container and removed `demo-center/`, `.github/`, `scripts/export-github-pages.py`, and web screenshots; zero `.html/.css/.js` files remain. |
+| **Stage 2: Wireless ESP32 + USB Fallback** | COMPLETED | Upgraded `FeatureIQ_ESP32.ino` with NVS Wi-Fi credentials (`SET_WIFI`/`CLEAR_WIFI` + gitignored `wifi_secrets.h.template`), UDP `47890` discovery, TCP `47891` streaming, and single-transport USB fallback (`arduino-cli compile` succeeded: `1,013,509` B flash / `59,928` B RAM). Added `Fiq1ProtocolParser` & `Esp32WifiBridge`. |
+| **Stage 3: DSP Windowing, Intelligence, Baselines & Reports** | COMPLETED | Implemented `WaveformWindowAnalyzer` (10/30/60s + stability score), `AnomalyEpisodeAggregator`, `IntelligentInterpreter`, `BaselineManager`, and `ReportGenerator` (TXT & RFC-4180 CSV). |
+| **Stage 4: Non-Destructive MySQL Migrations & RMI** | COMPLETED | Added `anomaly_episodes`, `baseline_profiles`, and `analysis_reports` in `database/schema.sql` & `MySqlWaveformRepository.ensureSchemaMigrations()`; extended `FeatureIQService`. Preserved all existing host & Docker MySQL rows. |
+| **Stage 5: Upgraded Java Swing Dashboard & Demo Launcher** | COMPLETED | Added Wi-Fi status badge, `Wi-Fi IP...` dialog, `WindowAnalysisPanel`, split `Anomaly Episodes & Priority`, `BaselineComparisonPanel`, and `AnalysisReportPanel`; expanded `scripts/demo-launcher.sh` & `DemoLauncherFrame` to 12 options. |
+| **Stage 6: Docker, Automated Testing, Diagrams & Docs** | COMPLETED | Updated `docker-compose.yml` + added `docker-compose.wifi-host.yml`; rebuilt & verified 3-container healthy Docker stack; ran `scripts/test.sh`; updated SVG/PNG diagrams, captured genuine screenshots & sample reports, and updated all docs. |
+| **Stage 7: Research Enhancements (MIMII, 18-Feat DSP, XAI, Safeguards & Buzzer)** | COMPLETED | Created pre-research backup `/home/nikhil/FeatureIQ_pre_research_upgrade_20261208.tar.gz`; integrated **MIMII `0 dB`** (`64` clips via `download_mimii.py`, `8` bundled replay WAVs); deployed **18-feature D6 tree** (`70.71%` ESC-50 frame / `75.00%` clip acc, `4630/4630` parity) + **exact Saabas XAI** (`2.22e-16` max error); implemented **safeguarded MAD + 6-band + 3-of-5 persistence** (`-40.00%` MIMII FAR, `0.7370` AUC, `0.0%` poisoning drift); added opt-in **GPIO 27 buzzer with 500ms self-feedback mute** (`1,029,863` B flash / `60,148` B RAM); migrated 9th table `frame_research_metrics`; rebuilt 3 healthy Docker containers; verified **24/24 JUnit tests** & documented in `docs/RESEARCH_BENCHMARK_REPORT.md`. |
+| **Stage 8: Secure Wi-Fi Provisioning & Safe USB-to-Wi-Fi Handover** | COMPLETED | Created pre-change backup `/home/nikhil/FeatureIQ_pre_wifi_provisioning_20261209.tar.gz`; preserved uploaded firmware v2.0.0 (`/dev/ttyACM0`, deferred TCP/UDP lifecycle, buzzer disabled); fixed credential logging vulnerability in `Esp32SerialBridge` / `Esp32WifiBridge` via `Fiq1ProtocolParser.redactSensitiveCommand()` and zeroed byte buffers; implemented AES-256-GCM trusted-local `LocalManagementServer` / `LocalManagementClient` (zero passwords over unauthenticated RMI); built Swing `WifiSetupDialog` (`Wi-Fi Setup...`) with SSID, masked password, live `StatusInfo` (IP/RSSI/port), Connect, Disconnect & `CLEAR_WIFI` without interrupting active USB acquisition; added wireless endpoint probe before handover + automatic USB rollback; verified **28/28 JUnit tests**, `4630/4630` parity, C++ DSP, firmware compile (`1,030,091` B flash / `60,156` B RAM), and Docker rebuild without DB volume loss. |
 
 ## Hardware Testing Status
-
-- Docker Compose 4-container stack built and verified (`featureiq-mysql`, `featureiq-backend`, `featureiq-dashboard`, `featureiq-demo-center` all `(healthy)`).
-- Plug-and-play ESP32 + INMP441 auto-detection verified inside non-privileged `featureiq-backend` (`ESP32-INMP441-01` on `/host-dev/ttyACM0`, `115200` baud `FIQ1`), auto-starting `Live Acoustic Acquisition`, streaming live audio/FFT/`EDGE_AI_ESP32` classifications to Swing noVNC (`http://localhost:6080`) and read-only Demo Center (`http://localhost:8080`), and persisting live sessions/features/anomalies in `featureiq-mysql`.
-- USB hot-plug disconnect/reconnect verified: unplugging triggered clean serial EOF disconnect (`LIVE-ACOUSTIC-29df0626` closed), and plugging USB back in 10 seconds later auto-detected `ttyACM0` and resumed live streaming (`LIVE-ACOUSTIC-d7eec605`).
-
-## Tasks Requiring User Intervention
-
-- See [RETURN_CHECKLIST.md](RETURN_CHECKLIST.md) for ESP32 + INMP441 wiring verification, firmware upload, and live hardware testing (MySQL database initialization and live JDBC verification are complete).
+- **Verified on `/dev/ttyACM0` (Firmware v2.0.0)**: Deferred TCP/UDP lifecycle reboot fix, live USB acquisition (`16 kHz`), Docker container health, and automatic USB hot-plug reconnection.
+- **Physical Wi-Fi Provisioning on Target Router (`WifiSetupDialog` -> `SET_WIFI` -> `Wi-Fi` Handover)**: Code, AES-256-GCM channel, mock TCP handover/rollback tests (`28/28` JUnit), and live `LocalManagementServer` + USB status verified; end-to-end AP association test awaits target Wi-Fi SSID/password entry by operator in `WifiSetupDialog`.

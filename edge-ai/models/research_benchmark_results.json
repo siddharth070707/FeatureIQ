@@ -1,0 +1,413 @@
+{
+  "esc50_models": [
+    {
+      "model": "Baseline_Tree_D6_10Feat",
+      "frame_accuracy": 0.6138,
+      "clip_majority_accuracy": 0.5625,
+      "weighted_precision": 0.6388,
+      "weighted_recall": 0.6138,
+      "weighted_f1": 0.6184,
+      "ambient_misalert_rate": 0.3766,
+      "labels": [
+        "AMBIENT_NOISE",
+        "IMPULSIVE_EVENT",
+        "MACHINERY_HUM",
+        "TONAL_ALARM"
+      ],
+      "confusion_matrix": [
+        [
+          778,
+          32,
+          438,
+          0
+        ],
+        [
+          172,
+          708,
+          78,
+          44
+        ],
+        [
+          448,
+          86,
+          556,
+          47
+        ],
+        [
+          3,
+          426,
+          14,
+          800
+        ]
+      ],
+      "cpp_profile": {
+        "node_count": 91,
+        "compact_flash_bytes": 1456,
+        "measured_host_cpp_us_per_frame": 0.01364
+      }
+    },
+    {
+      "model": "Enhanced_Tree_D6_18Feat",
+      "frame_accuracy": 0.7071,
+      "clip_majority_accuracy": 0.75,
+      "weighted_precision": 0.7142,
+      "weighted_recall": 0.7071,
+      "weighted_f1": 0.7086,
+      "ambient_misalert_rate": 0.3045,
+      "labels": [
+        "AMBIENT_NOISE",
+        "IMPULSIVE_EVENT",
+        "MACHINERY_HUM",
+        "TONAL_ALARM"
+      ],
+      "confusion_matrix": [
+        [
+          868,
+          88,
+          292,
+          0
+        ],
+        [
+          176,
+          717,
+          101,
+          8
+        ],
+        [
+          384,
+          110,
+          602,
+          41
+        ],
+        [
+          3,
+          152,
+          1,
+          1087
+        ]
+      ],
+      "cpp_profile": {
+        "node_count": 105,
+        "compact_flash_bytes": 1680,
+        "measured_host_cpp_us_per_frame": 0.0128
+      }
+    },
+    {
+      "model": "Enhanced_Tree_D8_18Feat",
+      "frame_accuracy": 0.7032,
+      "clip_majority_accuracy": 0.7812,
+      "weighted_precision": 0.7112,
+      "weighted_recall": 0.7032,
+      "weighted_f1": 0.7053,
+      "ambient_misalert_rate": 0.3333,
+      "labels": [
+        "AMBIENT_NOISE",
+        "IMPULSIVE_EVENT",
+        "MACHINERY_HUM",
+        "TONAL_ALARM"
+      ],
+      "confusion_matrix": [
+        [
+          832,
+          124,
+          292,
+          0
+        ],
+        [
+          170,
+          717,
+          101,
+          14
+        ],
+        [
+          299,
+          164,
+          632,
+          42
+        ],
+        [
+          3,
+          164,
+          1,
+          1075
+        ]
+      ],
+      "cpp_profile": {
+        "node_count": 183,
+        "compact_flash_bytes": 2928,
+        "measured_host_cpp_us_per_frame": 0.02111
+      }
+    },
+    {
+      "model": "Quantized_Int16_Tree_D8_18Feat",
+      "frame_accuracy": 0.7035,
+      "clip_majority_accuracy": 0.7812,
+      "weighted_precision": 0.7114,
+      "weighted_recall": 0.7035,
+      "weighted_f1": 0.7055,
+      "ambient_misalert_rate": 0.3333,
+      "labels": [
+        "AMBIENT_NOISE",
+        "IMPULSIVE_EVENT",
+        "MACHINERY_HUM",
+        "TONAL_ALARM"
+      ],
+      "confusion_matrix": [
+        [
+          832,
+          124,
+          292,
+          0
+        ],
+        [
+          169,
+          718,
+          101,
+          14
+        ],
+        [
+          299,
+          164,
+          632,
+          42
+        ],
+        [
+          3,
+          164,
+          1,
+          1075
+        ]
+      ],
+      "compact_flash_bytes": 1242
+    },
+    {
+      "model": "Compact_RandomForest_8xD6_18Feat",
+      "frame_accuracy": 0.7516,
+      "clip_majority_accuracy": 0.8125,
+      "weighted_precision": 0.768,
+      "weighted_recall": 0.7516,
+      "weighted_f1": 0.756,
+      "ambient_misalert_rate": 0.3085,
+      "labels": [
+        "AMBIENT_NOISE",
+        "IMPULSIVE_EVENT",
+        "MACHINERY_HUM",
+        "TONAL_ALARM"
+      ],
+      "confusion_matrix": [
+        [
+          863,
+          163,
+          222,
+          0
+        ],
+        [
+          130,
+          746,
+          114,
+          12
+        ],
+        [
+          97,
+          136,
+          845,
+          59
+        ],
+        [
+          0,
+          215,
+          2,
+          1026
+        ]
+      ],
+      "estimated_flash_bytes": 11680
+    },
+    {
+      "model": "Online_Centroid_Prototype_Continual",
+      "frame_accuracy": 0.7704,
+      "clip_majority_accuracy": 0.8438,
+      "weighted_precision": 0.7827,
+      "weighted_recall": 0.7704,
+      "weighted_f1": 0.7731,
+      "ambient_misalert_rate": 0.1346,
+      "labels": [
+        "AMBIENT_NOISE",
+        "IMPULSIVE_EVENT",
+        "MACHINERY_HUM",
+        "TONAL_ALARM"
+      ],
+      "confusion_matrix": [
+        [
+          1080,
+          38,
+          130,
+          0
+        ],
+        [
+          130,
+          696,
+          139,
+          37
+        ],
+        [
+          144,
+          148,
+          835,
+          10
+        ],
+        [
+          13,
+          222,
+          52,
+          956
+        ]
+      ],
+      "sram_bytes": 432
+    }
+  ],
+  "mimii_0db_benchmark": {
+    "overall": {
+      "baseline": {
+        "normal_false_alarm_rate": 0.0641,
+        "abnormal_recall": 0.0573,
+        "precision": 0.5728,
+        "f1_score": 0.1042,
+        "clip_roc_auc": 0.6172
+      },
+      "enhanced": {
+        "normal_false_alarm_rate": 0.0385,
+        "abnormal_recall": 0.25,
+        "precision": 0.907,
+        "f1_score": 0.392,
+        "clip_roc_auc": 0.737
+      },
+      "false_alarm_reduction_pct": 40.0
+    },
+    "by_machine": {
+      "fan": {
+        "baseline": {
+          "normal_false_alarm_rate": 0.0104,
+          "abnormal_recall": 0.0005,
+          "precision": 0.0714,
+          "f1_score": 0.0011,
+          "clip_roc_auc": 0.875
+        },
+        "enhanced": {
+          "normal_false_alarm_rate": 0.0,
+          "abnormal_recall": 0.1651,
+          "precision": 1.0,
+          "f1_score": 0.2834,
+          "clip_roc_auc": 0.9583
+        },
+        "false_alarm_reduction_pct": 100.0
+      },
+      "pump": {
+        "baseline": {
+          "normal_false_alarm_rate": 0.0897,
+          "abnormal_recall": 0.1779,
+          "precision": 0.7483,
+          "f1_score": 0.2874,
+          "clip_roc_auc": 0.7917
+        },
+        "enhanced": {
+          "normal_false_alarm_rate": 0.0168,
+          "abnormal_recall": 0.2933,
+          "precision": 0.9632,
+          "f1_score": 0.4496,
+          "clip_roc_auc": 0.75
+        },
+        "false_alarm_reduction_pct": 81.27
+      },
+      "slider": {
+        "baseline": {
+          "normal_false_alarm_rate": 0.129,
+          "abnormal_recall": 0.0256,
+          "precision": 0.2297,
+          "f1_score": 0.0461,
+          "clip_roc_auc": 0.4583
+        },
+        "enhanced": {
+          "normal_false_alarm_rate": 0.0665,
+          "abnormal_recall": 0.3446,
+          "precision": 0.886,
+          "f1_score": 0.4962,
+          "clip_roc_auc": 0.8333
+        },
+        "false_alarm_reduction_pct": 48.45
+      },
+      "valve": {
+        "baseline": {
+          "normal_false_alarm_rate": 0.0272,
+          "abnormal_recall": 0.0251,
+          "precision": 0.5802,
+          "f1_score": 0.0481,
+          "clip_roc_auc": 0.2917
+        },
+        "enhanced": {
+          "normal_false_alarm_rate": 0.0705,
+          "abnormal_recall": 0.1971,
+          "precision": 0.8074,
+          "f1_score": 0.3169,
+          "clip_roc_auc": 0.5
+        },
+        "false_alarm_reduction_pct": -159.19
+      }
+    },
+    "poisoning_resistance_test": {
+      "frames_evaluated": 40,
+      "initial_normal_rms": 0.00632,
+      "unguarded_ewma_drifted_rms": 0.00946,
+      "unguarded_drift_pct": 49.7,
+      "safeguarded_rms": 0.00632,
+      "safeguarded_drift_pct": 0.0,
+      "anomalous_updates_blocked": 35
+    }
+  },
+  "xai_verification": {
+    "enhanced_d8_saabas": {
+      "max_additive_identity_error": 2.220446049250313e-16,
+      "mean_abs_contributions": {
+        "spectral_flatness": 0.22254,
+        "subband_1_ratio": 0.21444,
+        "subband_6_ratio": 0.14262,
+        "band_energy_low_ratio": 0.05164,
+        "zero_crossing_rate": 0.04928,
+        "std_deviation": 0.04699,
+        "subband_4_ratio": 0.04191,
+        "rms_amplitude": 0.04061,
+        "spectral_bandwidth_hz": 0.03913,
+        "peak_amplitude": 0.03037,
+        "crest_factor": 0.02116,
+        "spectral_centroid_hz": 0.01038,
+        "subband_2_ratio": 0.0095,
+        "spectral_rolloff_hz": 0.00859,
+        "subband_3_ratio": 0.00855,
+        "band_energy_high_ratio": 0.00668,
+        "subband_5_ratio": 0.00653,
+        "dominant_frequency_hz": 0.00307
+      }
+    },
+    "baseline_saabas": {
+      "max_additive_identity_error": 2.220446049250313e-16,
+      "mean_abs_contributions": {
+        "band_energy_low_ratio": 0.2382,
+        "spectral_bandwidth_hz": 0.18963,
+        "band_energy_high_ratio": 0.15395,
+        "peak_amplitude": 0.08514,
+        "rms_amplitude": 0.05264,
+        "spectral_centroid_hz": 0.05194,
+        "crest_factor": 0.03276,
+        "zero_crossing_rate": 0.01546,
+        "dominant_frequency_hz": 0.01445,
+        "std_deviation": 0.01167
+      }
+    }
+  },
+  "wireless_telemetry_footprint": {
+    "full_frame_json_bytes": 1221,
+    "summary_only_json_bytes": 184,
+    "bandwidth_reduction_pct": 84.93,
+    "full_frame_rate_kbps_at_31fps": 305.25,
+    "summary_only_kbps_at_31fps": 46.0
+  }
+}

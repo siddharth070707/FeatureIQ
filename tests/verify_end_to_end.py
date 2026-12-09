@@ -14,7 +14,7 @@ from scipy.io import wavfile
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "edge-ai"))
-from feature_extraction import extract_frame_features  # noqa: E402
+from feature_extraction import extract_enhanced_frame_features  # noqa: E402
 
 FEATURE_HEADER = ROOT / "firmware" / "FeatureIQ_ESP32" / "feature_extractor.h"
 MODEL_HEADER = ROOT / "firmware" / "FeatureIQ_ESP32" / "edge_ai_model.h"
@@ -28,7 +28,7 @@ def main() -> None:
     assert sr == 16000
     samples = (pcm[:512].astype(np.float32) / 32768.0)
 
-    py_vec, _ = extract_frame_features(samples.astype(np.float64), float(sr))
+    py_vec, _ = extract_enhanced_frame_features(samples.astype(np.float64), float(sr))
 
     cpp_code = f"""
 #include <iostream>
@@ -43,8 +43,8 @@ int main() {{
     FiqFeatureSummary s;
     fiq_extract_features(x, &s);
     FiqPrediction p = fiq_predict_acoustic(s.ml_features);
-    for (int i = 0; i < 10; i++) {{
-        std::cout << s.ml_features[i] << (i < 9 ? " " : "\\n");
+    for (int i = 0; i < FIQ_NUM_FEATURES; i++) {{
+        std::cout << s.ml_features[i] << (i < FIQ_NUM_FEATURES - 1 ? " " : "\\n");
     }}
     std::cout << FIQ_CLASS_NAMES[p.class_id] << " " << p.confidence << "\\n";
     return 0;

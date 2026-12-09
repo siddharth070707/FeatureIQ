@@ -15,7 +15,6 @@
     <modules>
         <module>java-core</module>
         <module>dashboard</module>
-        <module>demo-center</module>
     </modules>
 
     <properties>

@@ -1,6 +1,9 @@
 package com.featureiq.db;
 
+import com.featureiq.model.AggregatedAnomalyEvent;
+import com.featureiq.model.AnalysisReport;
 import com.featureiq.model.AnomalyEvent;
+import com.featureiq.model.BaselineProfile;
 import com.featureiq.model.DataOrigin;
 import com.featureiq.model.PipelineType;
 import com.featureiq.model.WaveformAnalysisRecord;
@@ -31,6 +34,18 @@ public interface WaveformRepository {
     List<WaveformAnalysisRecord> findRecentRecords(PipelineType pipelineType, DataOrigin dataOrigin, String label, int limit);
 
     List<AnomalyEvent> findRecentAnomalies(PipelineType pipelineType, int limit);
+
+    void saveBaselineProfile(BaselineProfile profile);
+
+    List<BaselineProfile> listBaselineProfiles();
+
+    void saveAnomalyEpisode(AggregatedAnomalyEvent episode);
+
+    List<AggregatedAnomalyEvent> findRecentAnomalyEpisodes(int limit);
+
+    void saveAnalysisReport(AnalysisReport report);
+
+    List<AnalysisReport> findRecentAnalysisReports(int limit);
 
     long countTotalFrames();
 

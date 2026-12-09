@@ -1,12 +1,16 @@
 package com.featureiq.db;
 
+import com.featureiq.model.AggregatedAnomalyEvent;
+import com.featureiq.model.AnalysisReport;
 import com.featureiq.model.AnomalyEvent;
+import com.featureiq.model.BaselineProfile;
 import com.featureiq.model.DataOrigin;
 import com.featureiq.model.PipelineType;
 import com.featureiq.model.WaveformAnalysisRecord;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,6 +25,9 @@ public class InMemoryWaveformRepository implements WaveformRepository {
     private final Map<String, String> sessions = new ConcurrentHashMap<>();
     private final List<WaveformAnalysisRecord> records = Collections.synchronizedList(new ArrayList<>());
     private final List<AnomalyEvent> anomalies = Collections.synchronizedList(new ArrayList<>());
+    private final Map<String, BaselineProfile> baselines = Collections.synchronizedMap(new LinkedHashMap<>());
+    private final Map<String, AggregatedAnomalyEvent> episodes = Collections.synchronizedMap(new LinkedHashMap<>());
+    private final List<AnalysisReport> reports = Collections.synchronizedList(new ArrayList<>());
     private final String reason;
 
     public InMemoryWaveformRepository(String reason) {
@@ -99,6 +106,58 @@ public class InMemoryWaveformRepository implements WaveformRepository {
                     continue;
                 }
                 out.add(e);
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public void saveBaselineProfile(BaselineProfile profile) {
+        if (profile != null) {
+            baselines.put(profile.getProfileId(), profile);
+        }
+    }
+
+    @Override
+    public List<BaselineProfile> listBaselineProfiles() {
+        List<BaselineProfile> list = new ArrayList<>(baselines.values());
+        Collections.reverse(list);
+        return list;
+    }
+
+    @Override
+    public void saveAnomalyEpisode(AggregatedAnomalyEvent episode) {
+        if (episode != null) {
+            episodes.put(episode.getEpisodeId(), episode);
+        }
+    }
+
+    @Override
+    public List<AggregatedAnomalyEvent> findRecentAnomalyEpisodes(int limit) {
+        List<AggregatedAnomalyEvent> list = new ArrayList<>(episodes.values());
+        Collections.reverse(list);
+        return list.size() <= limit ? list : new ArrayList<>(list.subList(0, limit));
+    }
+
+    @Override
+    public void saveAnalysisReport(AnalysisReport report) {
+        if (report == null) {
+            return;
+        }
+        synchronized (reports) {
+            reports.add(report);
+            if (reports.size() > 200) {
+                reports.remove(0);
+            }
+        }
+    }
+
+    @Override
+    public List<AnalysisReport> findRecentAnalysisReports(int limit) {
+        List<AnalysisReport> out = new ArrayList<>();
+        synchronized (reports) {
+            for (int i = reports.size() - 1; i >= 0 && out.size() < limit; i--) {
+                out.add(reports.get(i));
             }
         }
         return out;

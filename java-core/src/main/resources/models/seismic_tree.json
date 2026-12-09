@@ -25,30 +25,61 @@
     "feature_index": 7,
     "feature_name": "spectral_bandwidth_hz",
     "threshold": 4.100089073181152,
+    "samples": 249,
+    "probabilities": {
+      "QUIET_BACKGROUND": 0.3333333333333333,
+      "SEISMIC_BODY_ARRIVAL": 0.33333333333333365,
+      "SURFACE_WAVE_CODA": 0.333333333333333
+    },
     "left": {
       "leaf": false,
       "feature_index": 8,
       "feature_name": "band_energy_low_ratio",
       "threshold": 0.9999985098838806,
+      "samples": 176,
+      "probabilities": {
+        "QUIET_BACKGROUND": 0.10031603629320023,
+        "SEISMIC_BODY_ARRIVAL": 0.4388826587827508,
+        "SURFACE_WAVE_CODA": 0.460801304924049
+      },
       "left": {
         "leaf": false,
         "feature_index": 6,
         "feature_name": "spectral_centroid_hz",
         "threshold": 0.9371400475502014,
+        "samples": 147,
+        "probabilities": {
+          "QUIET_BACKGROUND": 0.1328883143943049,
+          "SEISMIC_BODY_ARRIVAL": 0.2728956456311619,
+          "SURFACE_WAVE_CODA": 0.5942160399745332
+        },
         "left": {
           "leaf": false,
           "feature_index": 2,
           "feature_name": "std_deviation",
           "threshold": 0.32311399281024933,
+          "samples": 124,
+          "probabilities": {
+            "QUIET_BACKGROUND": 0.16061876899123595,
+            "SEISMIC_BODY_ARRIVAL": 0.10810878682102425,
+            "SURFACE_WAVE_CODA": 0.7312724441877398
+          },
           "left": {
             "leaf": false,
             "feature_index": 2,
             "feature_name": "std_deviation",
             "threshold": 0.018665348179638386,
+            "samples": 111,
+            "probabilities": {
+              "QUIET_BACKGROUND": 0.014626750304723985,
+              "SEISMIC_BODY_ARRIVAL": 0.1279840651663349,
+              "SURFACE_WAVE_CODA": 0.8573891845289411
+            },
             "left": {
               "leaf": true,
               "class": "SEISMIC_BODY_ARRIVAL",
               "confidence": 0.78544061302682,
+              "samples": 8,
               "probabilities": {
                 "QUIET_BACKGROUND": 0.0,
                 "SEISMIC_BODY_ARRIVAL": 0.78544061302682,
@@ -59,6 +90,7 @@
               "leaf": true,
               "class": "SURFACE_WAVE_CODA",
               "confidence": 0.9420631182289212,
+              "samples": 103,
               "probabilities": {
                 "QUIET_BACKGROUND": 0.016553394791736786,
                 "SEISMIC_BODY_ARRIVAL": 0.041383486979341966,
@@ -70,6 +102,7 @@
             "leaf": true,
             "class": "QUIET_BACKGROUND",
             "confidence": 0.9547218628719275,
+            "samples": 13,
             "probabilities": {
               "QUIET_BACKGROUND": 0.9547218628719275,
               "SEISMIC_BODY_ARRIVAL": 0.0,
@@ -82,10 +115,17 @@
           "feature_index": 6,
           "feature_name": "spectral_centroid_hz",
           "threshold": 1.5667840838432312,
+          "samples": 23,
+          "probabilities": {
+            "QUIET_BACKGROUND": 0.04095904095904095,
+            "SEISMIC_BODY_ARRIVAL": 0.8191808191808193,
+            "SURFACE_WAVE_CODA": 0.13986013986013984
+          },
           "left": {
             "leaf": true,
             "class": "SEISMIC_BODY_ARRIVAL",
             "confidence": 0.6646595646132469,
+            "samples": 14,
             "probabilities": {
               "QUIET_BACKGROUND": 0.07596109309865678,
               "SEISMIC_BODY_ARRIVAL": 0.6646595646132469,
@@ -96,6 +136,7 @@
             "leaf": true,
             "class": "SEISMIC_BODY_ARRIVAL",
             "confidence": 1.0,
+            "samples": 9,
             "probabilities": {
               "QUIET_BACKGROUND": 0.0,
               "SEISMIC_BODY_ARRIVAL": 1.0,
@@ -109,10 +150,17 @@
         "feature_index": 6,
         "feature_name": "spectral_centroid_hz",
         "threshold": 0.47967253625392914,
+        "samples": 29,
+        "probabilities": {
+          "QUIET_BACKGROUND": 0.0,
+          "SEISMIC_BODY_ARRIVAL": 0.9500891265597148,
+          "SURFACE_WAVE_CODA": 0.04991087344028521
+        },
         "left": {
           "leaf": true,
           "class": "SEISMIC_BODY_ARRIVAL",
           "confidence": 0.7854406130268199,
+          "samples": 8,
           "probabilities": {
             "QUIET_BACKGROUND": 0.0,
             "SEISMIC_BODY_ARRIVAL": 0.7854406130268199,
@@ -123,6 +171,7 @@
           "leaf": true,
           "class": "SEISMIC_BODY_ARRIVAL",
           "confidence": 1.0,
+          "samples": 21,
           "probabilities": {
             "QUIET_BACKGROUND": 0.0,
             "SEISMIC_BODY_ARRIVAL": 1.0,
@@ -136,15 +185,28 @@
       "feature_index": 2,
       "feature_name": "std_deviation",
       "threshold": 0.06904535554349422,
+      "samples": 73,
+      "probabilities": {
+        "QUIET_BACKGROUND": 0.7949909109270853,
+        "SEISMIC_BODY_ARRIVAL": 0.1242173298323572,
+        "SURFACE_WAVE_CODA": 0.08079175924055751
+      },
       "left": {
         "leaf": false,
         "feature_index": 1,
         "feature_name": "peak_amplitude",
         "threshold": 0.0988989993929863,
+        "samples": 17,
+        "probabilities": {
+          "QUIET_BACKGROUND": 0.0,
+          "SEISMIC_BODY_ARRIVAL": 0.6059113300492611,
+          "SURFACE_WAVE_CODA": 0.39408866995073893
+        },
         "left": {
           "leaf": true,
           "class": "SEISMIC_BODY_ARRIVAL",
           "confidence": 0.9389312977099236,
+          "samples": 8,
           "probabilities": {
             "QUIET_BACKGROUND": 0.0,
             "SEISMIC_BODY_ARRIVAL": 0.9389312977099236,
@@ -155,6 +217,7 @@
           "leaf": true,
           "class": "SURFACE_WAVE_CODA",
           "confidence": 1.0,
+          "samples": 9,
           "probabilities": {
             "QUIET_BACKGROUND": 0.0,
             "SEISMIC_BODY_ARRIVAL": 0.0,
@@ -166,6 +229,7 @@
         "leaf": true,
         "class": "QUIET_BACKGROUND",
         "confidence": 1.0,
+        "samples": 56,
         "probabilities": {
           "QUIET_BACKGROUND": 1.0,
           "SEISMIC_BODY_ARRIVAL": 0.0,

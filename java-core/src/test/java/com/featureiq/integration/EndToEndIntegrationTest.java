@@ -49,7 +49,7 @@ class EndToEndIntegrationTest {
             WaveformAnalysisRecord seRec = service.processFrameSynchronously(seFrames.get(0));
 
             assertEquals(PipelineType.ACOUSTIC, acRec.getClassification().getPipelineType());
-            assertEquals("JAVA_ACOUSTIC_TREE", acRec.getClassification().getModelSource());
+            assertEquals("JAVA_ACOUSTIC_ENHANCED_TREE", acRec.getClassification().getModelSource());
             assertEquals(DataOrigin.RECORDED_DATASET, acRec.getClassification().getDataOrigin());
 
             assertEquals(PipelineType.SEISMIC, seRec.getClassification().getPipelineType());

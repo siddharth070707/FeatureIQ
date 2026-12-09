@@ -9,7 +9,8 @@ import java.nio.file.Path;
 import java.util.Map;
 
 /**
- * Classifies extracted waveform features using the trained pipeline-specific Decision Tree models.
+ * Classifies extracted waveform features using the trained pipeline-specific Decision Tree models
+ * with exact path-based Saabas/TreeSHAP feature attribution explanations.
  * Keeps acoustic and seismic models strictly separated.
  */
 public class WaveformClassifier {
@@ -27,11 +28,18 @@ public class WaveformClassifier {
     }
 
     public final void loadDefaultModels() {
-        this.acousticModel = tryLoadModel(
-                Path.of("edge-ai/models/acoustic_tree.json"),
-                Path.of("../edge-ai/models/acoustic_tree.json"),
-                "/models/acoustic_tree.json"
+        DecisionTreeModel enhancedAcoustic = tryLoadModel(
+                Path.of("edge-ai/models/acoustic_enhanced_tree.json"),
+                Path.of("../edge-ai/models/acoustic_enhanced_tree.json"),
+                "/models/acoustic_enhanced_tree.json"
         );
+        this.acousticModel = enhancedAcoustic != null
+                ? enhancedAcoustic
+                : tryLoadModel(
+                        Path.of("edge-ai/models/acoustic_tree.json"),
+                        Path.of("../edge-ai/models/acoustic_tree.json"),
+                        "/models/acoustic_tree.json"
+                );
         this.seismicModel = tryLoadModel(
                 Path.of("edge-ai/models/seismic_tree.json"),
                 Path.of("../edge-ai/models/seismic_tree.json"),
@@ -80,13 +88,19 @@ public class WaveformClassifier {
                     "UNLOADED",
                     "JAVA_CORE_UNINITIALIZED",
                     Map.of(),
+                    Map.of(),
+                    "No model loaded for pipeline " + features.getPipelineType(),
                     features.getTimestampMillis()
             );
         }
 
-        DecisionTreeModel.Prediction pred = model.predict(features.toFeatureVector());
+        boolean useEnhanced = model.getFeatureCount() >= 18;
+        double[] vector = useEnhanced ? features.toEnhancedFeatureVector() : features.toFeatureVector();
+        String[] fallbackNames = useEnhanced ? WaveformFeatures.ENHANCED_ML_FEATURE_NAMES : WaveformFeatures.ML_FEATURE_NAMES;
+
+        DecisionTreeModel.Prediction pred = model.predictWithExplanation(vector, fallbackNames);
         String modelSource = features.getPipelineType() == PipelineType.ACOUSTIC
-                ? "JAVA_ACOUSTIC_TREE"
+                ? (useEnhanced ? "JAVA_ACOUSTIC_ENHANCED_TREE" : "JAVA_ACOUSTIC_TREE")
                 : "JAVA_SEISMIC_TREE";
 
         return new ClassificationResult(
@@ -99,6 +113,8 @@ public class WaveformClassifier {
                 pred.modelName(),
                 modelSource,
                 pred.probabilities(),
+                pred.featureContributions(),
+                pred.explanationSummary(),
                 features.getTimestampMillis()
         );
     }

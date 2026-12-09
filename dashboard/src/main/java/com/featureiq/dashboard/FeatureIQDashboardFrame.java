@@ -1,11 +1,19 @@
 package com.featureiq.dashboard;
 
+import com.featureiq.backend.LocalManagementClient;
+import com.featureiq.backend.LocalManagementServer;
+import com.featureiq.backend.ManagementCrypto;
+import com.featureiq.model.AggregatedAnomalyEvent;
+import com.featureiq.model.AnalysisReport;
 import com.featureiq.model.AnomalyEvent;
+import com.featureiq.model.BaselineComparison;
+import com.featureiq.model.BaselineProfile;
 import com.featureiq.model.ClassificationResult;
 import com.featureiq.model.OperatingMode;
 import com.featureiq.model.SystemStatusSnapshot;
 import com.featureiq.model.WaveformAnalysisRecord;
 import com.featureiq.model.WaveformFeatures;
+import com.featureiq.model.WindowAnalysisSummary;
 import com.featureiq.rmi.FeatureIQService;
 import com.featureiq.rmi.FeatureIQServiceImpl;
 
@@ -13,13 +21,11 @@ import javax.imageio.ImageIO;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -27,19 +33,16 @@ import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.Scrollable;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.UIManager;
-import javax.swing.border.Border;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Graphics2D;
@@ -59,6 +62,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -76,18 +80,24 @@ public class FeatureIQDashboardFrame extends JFrame {
     private final int rmiPort;
     private volatile FeatureIQService service;
     private volatile FeatureIQServiceImpl embeddedServer;
+    private volatile LocalManagementServer embeddedMgmtServer;
 
     private final JComboBox<OperatingMode> modeCombo = new JComboBox<>(OperatingMode.values());
     private final JComboBox<String> sourceCombo = new JComboBox<>();
     private final JButton startButton = new JButton("▶ Start");
     private final JButton stopButton = new JButton("■ Stop");
     private final JButton refreshButton = new JButton("↻ Refresh Sources");
+    private final JButton connectWifiButton = new JButton("Wi-Fi Setup...");
+    private final JButton buzzerButton = new JButton("Buzzer: OFF");
+    private volatile boolean buzzerUiEnabled = false;
+    private volatile String lastXaiText = "";
 
     private final JButton zoomOutButton = new JButton("−");
     private final JComboBox<String> zoomCombo = new JComboBox<>(ZOOM_OPTIONS);
     private final JButton zoomInButton = new JButton("+");
 
     private final StatusBadge esp32Badge = new StatusBadge("ESP32: CHECKING");
+    private final StatusBadge wifiBadge = new StatusBadge("WIFI: DISCOVERY");
     private final StatusBadge rmiBadge = new StatusBadge("RMI: CONNECTING");
     private final StatusBadge dbBadge = new StatusBadge("DB: CHECKING");
     private final JLabel sessionInfoLabel = new JLabel("Session: Idle");
@@ -119,6 +129,13 @@ public class FeatureIQDashboardFrame extends JFrame {
             return false;
         }
     };
+    private final DefaultTableModel episodeTableModel = new DefaultTableModel(
+            new Object[]{"First Seen", "Last Seen", "Severity", "Type", "Frames", "Peak Score", "Metric vs Threshold", "Explanation"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
     private final DefaultTableModel anomalyTableModel = new DefaultTableModel(
             new Object[]{"Time", "Severity", "Type", "Origin", "Score", "Metric vs Threshold", "Description"}, 0) {
         @Override
@@ -135,9 +152,15 @@ public class FeatureIQDashboardFrame extends JFrame {
     };
 
     private JTable featuresTable;
+    private JTable episodeTable;
     private JTable anomalyTable;
     private JTable historyTable;
     private JTabbedPane bottomTabs;
+    private final WindowAnalysisPanel windowAnalysisPanel = new WindowAnalysisPanel(this::setAnalysisWindowAsync);
+    private final BaselineComparisonPanel baselinePanel = new BaselineComparisonPanel(
+            this::recordBaselineAsync, this::selectBaselineAsync);
+    private final AnalysisReportPanel reportPanel = new AnalysisReportPanel(
+            this::generateReportNowAsync, this::exportReportAsync);
     private JPanel headerBar;
     private JPanel topContainer;
     private JPanel kpiRow;
@@ -164,12 +187,18 @@ public class FeatureIQDashboardFrame extends JFrame {
     private String lastSessionInfoText = "";
     private String lastDistributionText = "";
     private String lastFeatureFrameId = "";
+    private String lastEpisodeSignature = "";
     private String lastAnomalySignature = "";
     private String lastHistorySignature = "";
     private long lastHistoryFetchedFrames = -1L;
     private long lastHistoryFetchTimeMs = 0L;
     private volatile long lastReconnectAttemptMs = 0L;
     private volatile List<WaveformAnalysisRecord> cachedHistory = List.of();
+    private volatile WindowAnalysisSummary cachedWindowSummary;
+    private volatile List<AggregatedAnomalyEvent> cachedEpisodes = List.of();
+    private volatile List<BaselineProfile> cachedBaselines = List.of();
+    private volatile BaselineComparison cachedComparison;
+    private volatile List<AnalysisReport> cachedReports = List.of();
 
     public FeatureIQDashboardFrame(String rmiHost, int rmiPort, double initialZoom) {
         super("FeatureIQ — Intelligent Waveform Analysis & Edge AI Classification");
@@ -248,6 +277,8 @@ public class FeatureIQDashboardFrame extends JFrame {
         controlsRow.add(srcLbl);
         controlsRow.add(sourceCombo);
         controlsRow.add(refreshButton);
+        controlsRow.add(connectWifiButton);
+        controlsRow.add(buzzerButton);
         controlsRow.add(startButton);
         controlsRow.add(stopButton);
 
@@ -259,6 +290,7 @@ public class FeatureIQDashboardFrame extends JFrame {
         statusStrip.setBackground(Theme.BG_WINDOW);
         sessionInfoLabel.setForeground(Theme.TEXT_SECONDARY);
         statusStrip.add(esp32Badge);
+        statusStrip.add(wifiBadge);
         statusStrip.add(rmiBadge);
         statusStrip.add(dbBadge);
         statusStrip.add(sessionInfoLabel);
@@ -290,8 +322,8 @@ public class FeatureIQDashboardFrame extends JFrame {
         featTitleLabel.setForeground(Theme.TEXT_PRIMARY);
         rightCard.add(featTitleLabel, BorderLayout.NORTH);
 
-        featuresTable = createDarkTable(featuresTableModel);
-        JScrollPane featScroll = createDarkScroll(featuresTable);
+        featuresTable = DashboardUiHelper.createDarkTable(featuresTableModel);
+        JScrollPane featScroll = DashboardUiHelper.createDarkScroll(featuresTable);
         rightCard.add(featScroll, BorderLayout.CENTER);
 
         distributionLabel.setForeground(Theme.ACCENT_PURPLE);
@@ -302,7 +334,7 @@ public class FeatureIQDashboardFrame extends JFrame {
         centerSplit.setContinuousLayout(true);
         centerSplit.setBackground(Theme.BG_WINDOW);
 
-        // Bottom Tabs: Anomalies & Database History
+        // Bottom Tabs: Analysis & Interpretation, Aggregated/Frame Anomalies, Baselines, Reports, DB History
         UIManager.put("TabbedPane.selected", Theme.BG_ELEVATED);
         UIManager.put("TabbedPane.background", Theme.BG_CARD);
         UIManager.put("TabbedPane.foreground", Theme.TEXT_PRIMARY);
@@ -314,10 +346,23 @@ public class FeatureIQDashboardFrame extends JFrame {
         bottomTabs.setForeground(Theme.TEXT_PRIMARY);
         bottomTabs.setOpaque(true);
 
-        anomalyTable = createDarkTable(anomalyTableModel);
-        historyTable = createDarkTable(historyTableModel);
-        bottomTabs.addTab("Anomaly Event History (Priority Ordered)", createDarkScroll(anomalyTable));
-        bottomTabs.addTab("Database / Session History", createDarkScroll(historyTable));
+        episodeTable = DashboardUiHelper.createDarkTable(episodeTableModel);
+        anomalyTable = DashboardUiHelper.createDarkTable(anomalyTableModel);
+        historyTable = DashboardUiHelper.createDarkTable(historyTableModel);
+
+        JSplitPane anomalySplit = new JSplitPane(
+                JSplitPane.VERTICAL_SPLIT,
+                DashboardUiHelper.createDarkScroll(episodeTable),
+                DashboardUiHelper.createDarkScroll(anomalyTable));
+        anomalySplit.setResizeWeight(0.48);
+        anomalySplit.setContinuousLayout(true);
+        anomalySplit.setBackground(Theme.BG_WINDOW);
+
+        bottomTabs.addTab("Analysis & Interpretation", windowAnalysisPanel);
+        bottomTabs.addTab("Anomalies (Episodes & Priority)", anomalySplit);
+        bottomTabs.addTab("Baselines & Deviations", baselinePanel);
+        bottomTabs.addTab("Analysis Reports", reportPanel);
+        bottomTabs.addTab("Database / Session History", DashboardUiHelper.createDarkScroll(historyTable));
 
         mainVerticalSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, centerSplit, bottomTabs);
         mainVerticalSplit.setResizeWeight(0.68);
@@ -339,6 +384,8 @@ public class FeatureIQDashboardFrame extends JFrame {
             }
         });
         refreshButton.addActionListener(e -> refreshSourcesAsync());
+        connectWifiButton.addActionListener(e -> promptConnectWifiAsync());
+        buzzerButton.addActionListener(e -> toggleBuzzerAsync());
         startButton.addActionListener(e -> startAcquisitionAsync());
         stopButton.addActionListener(e -> stopAcquisitionAsync());
 
@@ -416,56 +463,16 @@ public class FeatureIQDashboardFrame extends JFrame {
         lbl.setFont(base.deriveFont(minSize));
     }
 
-    private JTable createDarkTable(DefaultTableModel model) {
-        JTable table = new JTable(model);
-        table.setBackground(Theme.BG_WINDOW);
-        table.setForeground(Theme.TEXT_PRIMARY);
-        table.setGridColor(Theme.BORDER);
-        table.setShowHorizontalLines(true);
-        table.setShowVerticalLines(true);
-        table.setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
-        table.setDefaultRenderer(Object.class, new PaddedDarkCellRenderer());
-        return table;
-    }
-
-    private static JScrollPane createDarkScroll(JTable table) {
-        JScrollPane scroll = new JScrollPane(table);
-        scroll.getViewport().setBackground(Theme.BG_WINDOW);
-        scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        return scroll;
-    }
-
     private void styleCombo(JComboBox<?> combo, int baseWidth) {
-        combo.setBackground(Theme.BG_ELEVATED);
-        combo.setForeground(Theme.TEXT_PRIMARY);
-        combo.setFont(Theme.fontUi());
-        combo.setPreferredSize(new Dimension(Theme.scaled(baseWidth), Theme.scaled(40)));
-        combo.setMinimumSize(new Dimension(Theme.scaled(120), Theme.scaled(38)));
-        combo.setRenderer(new PaddedComboRenderer());
+        DashboardUiHelper.styleCombo(combo, baseWidth);
     }
 
     private void styleButton(JButton btn, Color accent, int hPadBase) {
-        btn.setBackground(Theme.BG_ELEVATED);
-        btn.setForeground(accent);
-        btn.setFont(Theme.fontUiBold());
-        btn.setFocusPainted(false);
-        int vPad = Theme.scaled(8);
-        int hPad = Theme.scaled(hPadBase);
-        btn.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(accent, Math.max(1, Theme.scaled(1))),
-                BorderFactory.createEmptyBorder(vPad, hPad, vPad, hPad)
-        ));
+        DashboardUiHelper.styleButton(btn, accent, hPadBase);
     }
 
     private void styleTable(JTable table) {
-        table.setFont(Theme.fontMono());
-        table.setRowHeight(Theme.scaled(32));
-        table.setIntercellSpacing(new Dimension(Theme.scaled(10), Theme.scaled(4)));
-        JTableHeader hdr = table.getTableHeader();
-        hdr.setBackground(Theme.BG_ELEVATED);
-        hdr.setForeground(Theme.TEXT_PRIMARY);
-        hdr.setFont(Theme.fontUiBold());
-        hdr.setPreferredSize(new Dimension(hdr.getPreferredSize().width, Theme.scaled(36)));
+        DashboardUiHelper.styleTable(table);
     }
 
     public void setUiZoom(double zoomFactor) {
@@ -515,16 +522,19 @@ public class FeatureIQDashboardFrame extends JFrame {
         featTitleLabel.setFont(Theme.fontHeading());
         distributionLabel.setFont(Theme.fontMono());
 
-        styleCombo(modeCombo, 310);
-        styleCombo(sourceCombo, 330);
+        styleCombo(modeCombo, 290);
+        styleCombo(sourceCombo, 310);
         styleCombo(zoomCombo, 100);
         styleButton(zoomOutButton, Theme.TEXT_PRIMARY, 12);
         styleButton(zoomInButton, Theme.TEXT_PRIMARY, 12);
-        styleButton(refreshButton, Theme.ACCENT_BLUE, 16);
-        styleButton(startButton, Theme.STATUS_OK, 18);
-        styleButton(stopButton, Theme.STATUS_ERR, 18);
+        styleButton(refreshButton, Theme.ACCENT_BLUE, 14);
+        styleButton(connectWifiButton, Theme.ACCENT_PURPLE, 14);
+        styleButton(buzzerButton, buzzerUiEnabled ? Theme.STATUS_WARN : Theme.TEXT_SECONDARY, 12);
+        styleButton(startButton, Theme.STATUS_OK, 16);
+        styleButton(stopButton, Theme.STATUS_ERR, 16);
 
         esp32Badge.applyZoom();
+        wifiBadge.applyZoom();
         rmiBadge.applyZoom();
         dbBadge.applyZoom();
 
@@ -555,13 +565,17 @@ public class FeatureIQDashboardFrame extends JFrame {
         centerSplit.setBorder(BorderFactory.createEmptyBorder(0, padOuter, 0, padOuter));
         mainVerticalSplit.setBorder(BorderFactory.createEmptyBorder(0, padOuter, padOuter, padOuter));
         bottomTabs.setFont(Theme.fontHeading());
-        bottomTabs.setPreferredSize(new Dimension(Theme.scaled(1200), Theme.scaled(220)));
-        bottomTabs.setMinimumSize(new Dimension(Theme.scaled(600), Theme.scaled(175)));
+        bottomTabs.setPreferredSize(new Dimension(Theme.scaled(1200), Theme.scaled(260)));
+        bottomTabs.setMinimumSize(new Dimension(Theme.scaled(600), Theme.scaled(190)));
 
         waveformPanel.applyZoom();
         spectrumPanel.applyZoom();
+        windowAnalysisPanel.applyZoom();
+        baselinePanel.applyZoom();
+        reportPanel.applyZoom();
 
         styleTable(featuresTable);
+        styleTable(episodeTable);
         styleTable(anomalyTable);
         styleTable(historyTable);
 
@@ -577,7 +591,7 @@ public class FeatureIQDashboardFrame extends JFrame {
         rootContentPanel.repaint();
         SwingUtilities.invokeLater(() -> {
             centerSplit.setDividerLocation(0.58);
-            mainVerticalSplit.setDividerLocation(0.64);
+            mainVerticalSplit.setDividerLocation(0.58);
         });
     }
 
@@ -646,6 +660,12 @@ public class FeatureIQDashboardFrame extends JFrame {
                     FeatureIQServiceImpl impl = new FeatureIQServiceImpl();
                     reg.rebind(FeatureIQService.RMI_BIND_NAME, impl);
                     embeddedServer = impl;
+                    try {
+                        byte[] keyBytes = ManagementCrypto.loadOrCreateKeyBytes(ManagementCrypto.resolveKeyFile());
+                        embeddedMgmtServer = LocalManagementServer.start("127.0.0.1", 0, false, keyBytes, impl);
+                    } catch (Exception mgmtErr) {
+                        mgmtErr.printStackTrace();
+                    }
                     return impl;
                 }
                 throw lastErr != null ? lastErr : new IllegalStateException("Unable to reach RMI server");
@@ -706,7 +726,12 @@ public class FeatureIQDashboardFrame extends JFrame {
             @Override
             protected List<String> doInBackground() throws Exception {
                 if (mode == OperatingMode.LIVE_ACOUSTIC) {
-                    return svc.listSerialPorts();
+                    List<String> combined = new ArrayList<>();
+                    for (String ep : svc.listDiscoveredWifiDevices()) {
+                        combined.add(ep.startsWith("WIFI") ? ep : ("WIFI: " + ep));
+                    }
+                    combined.addAll(svc.listSerialPorts());
+                    return combined;
                 }
                 return svc.listAvailableDatasets(mode.getPipelineType());
             }
@@ -716,7 +741,8 @@ public class FeatureIQDashboardFrame extends JFrame {
                 try {
                     List<String> items = get();
                     if (items.isEmpty() && mode == OperatingMode.LIVE_ACOUSTIC) {
-                        sourceCombo.setModel(new DefaultComboBoxModel<>(new String[]{"(No ESP32 USB serial port detected)"}));
+                        sourceCombo.setModel(new DefaultComboBoxModel<>(
+                                new String[]{"(No ESP32 Wi-Fi or USB serial detected)"}));
                     } else {
                         sourceCombo.setModel(new DefaultComboBoxModel<>(items.toArray(String[]::new)));
                     }
@@ -734,7 +760,7 @@ public class FeatureIQDashboardFrame extends JFrame {
         OperatingMode mode = (OperatingMode) modeCombo.getSelectedItem();
         String source = (String) sourceCombo.getSelectedItem();
         if (mode == null || source == null || source.startsWith("(No ")) {
-            JOptionPane.showMessageDialog(this, "Select a valid dataset or serial port first.",
+            JOptionPane.showMessageDialog(this, "Select a valid dataset, Wi-Fi endpoint, or serial port first.",
                     "FeatureIQ", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -742,6 +768,13 @@ public class FeatureIQDashboardFrame extends JFrame {
             @Override
             protected Boolean doInBackground() throws Exception {
                 if (mode == OperatingMode.LIVE_ACOUSTIC) {
+                    if (source.startsWith("WIFI: ")) {
+                        String endpoint = source.substring("WIFI: ".length()).trim();
+                        int idx = endpoint.indexOf(':');
+                        String host = idx > 0 ? endpoint.substring(0, idx) : endpoint;
+                        int port = idx > 0 ? Integer.parseInt(endpoint.substring(idx + 1).split("\\s+")[0]) : 47891;
+                        return svc.connectWifiDevice(host, port);
+                    }
                     return svc.startLiveAcquisition(source);
                 }
                 svc.startRecordedReplay(mode, source);
@@ -753,13 +786,166 @@ public class FeatureIQDashboardFrame extends JFrame {
                 try {
                     if (!get()) {
                         JOptionPane.showMessageDialog(FeatureIQDashboardFrame.this,
-                                "Unable to open ESP32 serial port: " + source,
-                                "Serial Connection", JOptionPane.ERROR_MESSAGE);
+                                "Unable to connect to ESP32 source: " + source,
+                                "ESP32 Connection", JOptionPane.ERROR_MESSAGE);
                     }
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(FeatureIQDashboardFrame.this,
                             "Acquisition error: " + e.getMessage(),
                             "FeatureIQ Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
+    }
+
+    private void promptConnectWifiAsync() {
+        try {
+            LocalManagementClient mgmtClient;
+            if (embeddedMgmtServer != null) {
+                byte[] keyBytes = ManagementCrypto.loadOrCreateKeyBytes(ManagementCrypto.resolveKeyFile());
+                mgmtClient = new LocalManagementClient("127.0.0.1", embeddedMgmtServer.getPort(), keyBytes);
+            } else {
+                mgmtClient = LocalManagementClient.fromEnvironment(rmiHost);
+            }
+            WifiSetupDialog dialog = new WifiSetupDialog(this, mgmtClient, this::refreshSourcesAsync);
+            dialog.setVisible(true);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to initialize encrypted local Wi-Fi management channel: " + e.getMessage(),
+                    "Wi-Fi Setup Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void toggleBuzzerAsync() {
+        FeatureIQService svc = service;
+        if (svc == null) {
+            return;
+        }
+        boolean next = !buzzerUiEnabled;
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                svc.setBuzzerEnabled(next);
+                return null;
+            }
+        }.execute();
+    }
+
+    private void setAnalysisWindowAsync(int seconds) {
+        FeatureIQService svc = service;
+        if (svc == null) {
+            return;
+        }
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                svc.setAnalysisWindowSeconds(seconds);
+                cachedWindowSummary = svc.getWindowSummary();
+                cachedComparison = svc.getActiveBaselineComparison();
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                lastHistoryFetchTimeMs = 0L;
+            }
+        }.execute();
+    }
+
+    private void recordBaselineAsync(String name, String notes) {
+        FeatureIQService svc = service;
+        if (svc == null) {
+            return;
+        }
+        new SwingWorker<BaselineProfile, Void>() {
+            @Override
+            protected BaselineProfile doInBackground() throws Exception {
+                BaselineProfile profile = svc.recordBaseline(name, notes);
+                cachedBaselines = svc.listBaselines();
+                cachedComparison = svc.getActiveBaselineComparison();
+                return profile;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    BaselineProfile p = get();
+                    JOptionPane.showMessageDialog(FeatureIQDashboardFrame.this,
+                            "Recorded baseline '" + p.getProfileName() + "' from " + p.getFrameCount() + " frames.",
+                            "Baseline Recorded", JOptionPane.INFORMATION_MESSAGE);
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(FeatureIQDashboardFrame.this,
+                            "Unable to record baseline: " + ex.getMessage(),
+                            "Baseline Error", JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        }.execute();
+    }
+
+    private void selectBaselineAsync(String profileId) {
+        FeatureIQService svc = service;
+        if (svc == null) {
+            return;
+        }
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                svc.setActiveBaseline(profileId);
+                cachedComparison = svc.getActiveBaselineComparison();
+                return null;
+            }
+        }.execute();
+    }
+
+    private void generateReportNowAsync() {
+        FeatureIQService svc = service;
+        if (svc == null) {
+            return;
+        }
+        new SwingWorker<AnalysisReport, Void>() {
+            @Override
+            protected AnalysisReport doInBackground() throws Exception {
+                AnalysisReport rep = svc.generateAnalysisReportNow();
+                cachedReports = svc.getRecentAnalysisReports(25);
+                return rep;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    reportPanel.updateReports(cachedReports);
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(FeatureIQDashboardFrame.this,
+                            "Cannot generate report yet: " + ex.getMessage(),
+                            "Analysis Report", JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        }.execute();
+    }
+
+    private void exportReportAsync(String reportId, boolean csv) {
+        FeatureIQService svc = service;
+        if (svc == null) {
+            return;
+        }
+        new SwingWorker<String, Void>() {
+            @Override
+            protected String doInBackground() throws Exception {
+                return csv ? svc.exportReportCsv(reportId) : svc.exportReportText(reportId);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    reportPanel.saveExportedContentWithDialog(reportId, csv, get());
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(FeatureIQDashboardFrame.this,
+                            "Report export failed: " + ex.getMessage(),
+                            "Export Error", JOptionPane.ERROR_MESSAGE);
                 }
             }
         }.execute();
@@ -800,13 +986,20 @@ public class FeatureIQDashboardFrame extends JFrame {
 
                 long now = System.currentTimeMillis();
                 long totalFrames = status.getFramesProcessed();
-                if (totalFrames != lastHistoryFetchedFrames || (now - lastHistoryFetchTimeMs) >= 1500L) {
+                if (totalFrames != lastHistoryFetchedFrames || (now - lastHistoryFetchTimeMs) >= 1200L) {
                     cachedHistory = svc.queryDatabaseHistory(null, null, null, 30);
+                    cachedWindowSummary = svc.getWindowSummary();
+                    cachedEpisodes = svc.getAggregatedAnomalies(25);
+                    cachedBaselines = svc.listBaselines();
+                    cachedComparison = svc.getActiveBaselineComparison();
+                    cachedReports = svc.getRecentAnalysisReports(20);
                     lastHistoryFetchedFrames = totalFrames;
                     lastHistoryFetchTimeMs = now;
                 }
 
-                DashboardSnapshot snap = new DashboardSnapshot(status, wave, recent, anomalies, cachedHistory, dist);
+                DashboardSnapshot snap = new DashboardSnapshot(
+                        status, wave, recent, anomalies, cachedHistory, dist,
+                        cachedWindowSummary, cachedEpisodes, cachedBaselines, cachedComparison, cachedReports);
                 SwingUtilities.invokeLater(() -> applySnapshot(snap));
             } catch (Exception err) {
                 SwingUtilities.invokeLater(() -> rmiBadge.setStatus("RMI: RECONNECTING (" + err.getClass().getSimpleName() + ")", Theme.STATUS_WARN));
@@ -832,7 +1025,15 @@ public class FeatureIQDashboardFrame extends JFrame {
     private void applySnapshot(DashboardSnapshot snap) {
         SystemStatusSnapshot st = snap.status;
         if (st.isEsp32Connected()) {
-            esp32Badge.setStatus("ESP32: CONNECTED (" + st.getSerialPort() + ")", Theme.STATUS_OK);
+            String transport = st.getTransportMode() == null ? "USB" : st.getTransportMode();
+            String endpoint = "WIFI".equals(transport) ? st.getWifiEndpoint() : st.getSerialPort();
+            esp32Badge.setStatus("ESP32: CONNECTED (" + transport + " | " + endpoint + ")", Theme.STATUS_OK);
+            if ("WIFI".equals(transport)) {
+                String rssiText = st.getWifiRssi() != 0 ? (" | " + st.getWifiRssi() + " dBm") : "";
+                wifiBadge.setStatus("WIFI: LIVE (" + st.getWifiEndpoint() + rssiText + ")", Theme.STATUS_OK);
+            } else {
+                wifiBadge.setStatus("WIFI: STANDBY (USB ACTIVE)", Theme.TEXT_SECONDARY);
+            }
             if (st.getActiveMode() == OperatingMode.LIVE_ACOUSTIC) {
                 if (modeCombo.getSelectedItem() != OperatingMode.LIVE_ACOUSTIC) {
                     programmaticModeSync = true;
@@ -843,7 +1044,7 @@ public class FeatureIQDashboardFrame extends JFrame {
                     }
                     lastSyncedLivePort = "";
                 }
-                String portLabel = st.getSerialPort() + " (Auto-Detected FIQ1)";
+                String portLabel = ("WIFI".equals(transport) ? "WIFI: " : "") + endpoint + " (Auto-Detected FIQ1)";
                 if (!portLabel.equals(lastSyncedLivePort)) {
                     lastSyncedLivePort = portLabel;
                     sourceCombo.setModel(new DefaultComboBoxModel<>(new String[]{portLabel}));
@@ -856,6 +1057,7 @@ public class FeatureIQDashboardFrame extends JFrame {
                     ? "WAITING_FOR_DEVICE"
                     : st.getLastDeviceStatus();
             esp32Badge.setStatus("ESP32: WAITING FOR DEVICE (" + devState + ")", Theme.STATUS_WARN);
+            wifiBadge.setStatus("WIFI: LISTENING (UDP 47890)", Theme.ACCENT_BLUE);
             if (hadLivePort && modeCombo.getSelectedItem() == OperatingMode.LIVE_ACOUSTIC) {
                 refreshSourcesAsync();
             }
@@ -869,13 +1071,23 @@ public class FeatureIQDashboardFrame extends JFrame {
             dbBadge.setStatus("DB: IN-MEMORY FALLBACK", Theme.STATUS_WARN);
         }
 
-        String sessionText = String.format("Mode: %s | Session: %s | Source: %s",
+        String sessionText = String.format(Locale.US,
+                "Mode: %s | Session: %s | Source: %s | Latency: %.0f us | Guard Blocked: %d | Suppressed: %d",
                 st.getActiveMode().getDisplayName(),
                 st.getActiveSessionId().isEmpty() ? "--" : st.getActiveSessionId(),
-                st.getActiveDatasetName().isEmpty() ? "--" : st.getActiveDatasetName());
+                st.getActiveDatasetName().isEmpty() ? "--" : st.getActiveDatasetName(),
+                st.getAvgProcessingMicros(),
+                st.getPoisoningBlockedCount(),
+                st.getSuppressedTransientCount());
         if (!sessionText.equals(lastSessionInfoText)) {
             lastSessionInfoText = sessionText;
             sessionInfoLabel.setText(sessionText);
+        }
+
+        if (buzzerUiEnabled != st.isBuzzerEnabled()) {
+            buzzerUiEnabled = st.isBuzzerEnabled();
+            buzzerButton.setText(buzzerUiEnabled ? "Buzzer: ON" : "Buzzer: OFF");
+            styleButton(buzzerButton, buzzerUiEnabled ? Theme.STATUS_WARN : Theme.TEXT_SECONDARY, 12);
         }
 
         if (!snap.recent.isEmpty()) {
@@ -903,15 +1115,37 @@ public class FeatureIQDashboardFrame extends JFrame {
                         ? String.format("%.1f%%", c.getConfidence() * 100.0)
                         : "N/A";
                 kpiClassSub.setText("Conf: " + confText + " | " + c.getModelSource());
+                lastXaiText = (c.getExplanationSummary() != null && !c.getExplanationSummary().isBlank())
+                        ? ("\n" + c.getExplanationSummary()) : "";
 
                 updateFeaturesTable(f);
             }
         }
 
-        String distText = "Label Counts: " + snap.labelDistribution;
+        String distText = "Label Counts: " + snap.labelDistribution + lastXaiText;
         if (!distText.equals(lastDistributionText)) {
             lastDistributionText = distText;
             distributionLabel.setText(distText);
+        }
+
+        String epSig = snap.episodes.isEmpty()
+                ? "EMPTY"
+                : snap.episodes.size() + ":" + snap.episodes.get(0).getEpisodeId() + ":" + snap.episodes.get(0).getFrameCount();
+        if (!epSig.equals(lastEpisodeSignature)) {
+            lastEpisodeSignature = epSig;
+            episodeTableModel.setRowCount(0);
+            for (AggregatedAnomalyEvent ep : snap.episodes) {
+                episodeTableModel.addRow(new Object[]{
+                        timeFmt.format(new Date(ep.getFirstSeenMillis())),
+                        timeFmt.format(new Date(ep.getLastSeenMillis())),
+                        ep.getSeverity().name(),
+                        ep.getAnomalyType(),
+                        ep.getFrameCount(),
+                        String.format("%.2f", ep.getPeakScore()),
+                        String.format("%.4f > %.4f", ep.getPeakMetricValue(), ep.getThresholdValue()),
+                        ep.getExplanation()
+                });
+            }
         }
 
         String anomalySig = snap.anomalies.isEmpty()
@@ -932,6 +1166,10 @@ public class FeatureIQDashboardFrame extends JFrame {
                 });
             }
         }
+
+        windowAnalysisPanel.updateSummary(snap.windowSummary);
+        baselinePanel.updateState(snap.baselines, snap.baselineComparison, st);
+        reportPanel.updateReports(snap.reports);
 
         String historySig = snap.history.isEmpty()
                 ? "EMPTY"
@@ -976,6 +1214,14 @@ public class FeatureIQDashboardFrame extends JFrame {
                 {"Low Band Ratio", String.format("%.3f", f.getBandEnergyLowRatio()), "Low-freq share"},
                 {"Mid Band Ratio", String.format("%.3f", f.getBandEnergyMidRatio()), "Mid-freq share"},
                 {"High Band Ratio", String.format("%.3f", f.getBandEnergyHighRatio()), "High-freq share"},
+                {"Spectral Flatness", String.format("%.4f", f.getSpectralFlatness()), "Wiener entropy"},
+                {"Spectral Rolloff 85%", String.format("%.1f Hz", f.getSpectralRolloffHz()), "85% energy cutoff"},
+                {"SubBand 1/2/3 Ratios", String.format("%.2f / %.2f / %.2f",
+                        f.getSubBandEnergyRatios()[0], f.getSubBandEnergyRatios()[1], f.getSubBandEnergyRatios()[2]),
+                        "Octaves <250/500/1k"},
+                {"SubBand 4/5/6 Ratios", String.format("%.2f / %.2f / %.2f",
+                        f.getSubBandEnergyRatios()[3], f.getSubBandEnergyRatios()[4], f.getSubBandEnergyRatios()[5]),
+                        "Octaves 1k/2k/>4k"},
                 {"Active Segments", f.getActiveSegmentCount() + " / " + f.getSegmentCount()
                         + String.format(" (%.0f%%)", f.getActiveSegmentRatio() * 100.0), "Segmented energy"}
         };
@@ -1034,54 +1280,11 @@ public class FeatureIQDashboardFrame extends JFrame {
             pollTimer.stop();
         }
         pollExecutor.shutdownNow();
+        if (embeddedMgmtServer != null) {
+            embeddedMgmtServer.stop();
+        }
         if (embeddedServer != null) {
             embeddedServer.shutdown();
-        }
-    }
-
-    private static final class PaddedComboRenderer extends DefaultListCellRenderer {
-        @Override
-        public Component getListCellRendererComponent(
-                JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-            JLabel lbl = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-            lbl.setFont(Theme.fontUi());
-            lbl.setBorder(BorderFactory.createEmptyBorder(Theme.scaled(5), Theme.scaled(10), Theme.scaled(5), Theme.scaled(10)));
-            lbl.setBackground(isSelected ? Theme.ACCENT_BLUE.darker().darker() : Theme.BG_ELEVATED);
-            lbl.setForeground(Theme.TEXT_PRIMARY);
-            return lbl;
-        }
-    }
-
-    private static final class PaddedDarkCellRenderer extends DefaultTableCellRenderer {
-        private static final Color ALT_ROW = new Color(0x13, 0x1A, 0x24);
-        private double cachedScale = -1.0;
-        private Border cachedBorder;
-        private java.awt.Font cachedFont;
-
-        @Override
-        public Component getTableCellRendererComponent(
-                JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-            double scale = Theme.getZoomScale();
-            if (scale != cachedScale || cachedBorder == null) {
-                cachedScale = scale;
-                cachedBorder = BorderFactory.createEmptyBorder(
-                        Theme.scaled(4), Theme.scaled(10), Theme.scaled(4), Theme.scaled(10));
-                cachedFont = Theme.fontMono();
-            }
-            lbl.setFont(cachedFont);
-            lbl.setBorder(cachedBorder);
-            if (isSelected) {
-                lbl.setBackground(Theme.BG_ELEVATED);
-                lbl.setForeground(Theme.ACCENT_TEAL);
-            } else {
-                lbl.setBackground(row % 2 == 0 ? Theme.BG_WINDOW : ALT_ROW);
-                lbl.setForeground(Theme.TEXT_PRIMARY);
-            }
-            if (value != null && ("CRITICAL".equals(value) || "HIGH".equals(value))) {
-                lbl.setForeground("CRITICAL".equals(value) ? Theme.STATUS_ERR : Theme.STATUS_WARN);
-            }
-            return lbl;
         }
     }
 
@@ -1129,7 +1332,12 @@ public class FeatureIQDashboardFrame extends JFrame {
             List<WaveformAnalysisRecord> recent,
             List<AnomalyEvent> anomalies,
             List<WaveformAnalysisRecord> history,
-            Map<String, Integer> labelDistribution
+            Map<String, Integer> labelDistribution,
+            WindowAnalysisSummary windowSummary,
+            List<AggregatedAnomalyEvent> episodes,
+            List<BaselineProfile> baselines,
+            BaselineComparison baselineComparison,
+            List<AnalysisReport> reports
     ) {
     }
 }

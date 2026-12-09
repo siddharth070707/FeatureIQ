@@ -1,6 +1,9 @@
 package com.featureiq.db;
 
+import com.featureiq.model.AggregatedAnomalyEvent;
+import com.featureiq.model.AnalysisReport;
 import com.featureiq.model.AnomalyEvent;
+import com.featureiq.model.BaselineProfile;
 import com.featureiq.model.ClassificationResult;
 import com.featureiq.model.DataOrigin;
 import com.featureiq.model.FrequencySpectrum;
@@ -8,13 +11,17 @@ import com.featureiq.model.PipelineType;
 import com.featureiq.model.WaveformAnalysisRecord;
 import com.featureiq.model.WaveformFeatures;
 import com.featureiq.model.WaveformSampleFrame;
+import com.featureiq.model.WindowAnalysisSummary;
 import com.featureiq.util.FeatureIQLogger;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.util.ArrayList;
@@ -35,6 +42,7 @@ public class MySqlWaveformRepository implements WaveformRepository {
     private static final int POOL_SIZE = 4;
     private final DbConfig config;
     private final BlockingQueue<Connection> pool = new ArrayBlockingQueue<>(POOL_SIZE);
+    private final Gson gson = new GsonBuilder().serializeNulls().create();
 
     public MySqlWaveformRepository(DbConfig config) {
         this.config = config;
@@ -87,10 +95,120 @@ public class MySqlWaveformRepository implements WaveformRepository {
             return false;
         }
         try (Connection conn = openConnection()) {
-            return conn.isValid(2);
+            if (!conn.isValid(2)) {
+                return false;
+            }
+            ensureSchemaMigrations(conn);
+            return true;
         } catch (SQLException e) {
             LOG.log(Level.WARNING, "MySQL connection check failed: {0}", e.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Non-destructive idempotent schema migration preserving all existing tables and rows.
+     */
+    public void ensureSchemaMigrations() {
+        Connection conn = null;
+        try {
+            conn = borrowConnection();
+            ensureSchemaMigrations(conn);
+        } catch (SQLException e) {
+            LOG.log(Level.WARNING, "Non-destructive schema migration check skipped: {0}", e.getMessage());
+        } finally {
+            releaseConnection(conn);
+        }
+    }
+
+    private void ensureSchemaMigrations(Connection conn) throws SQLException {
+        String[] ddlStatements = {
+                """
+                CREATE TABLE IF NOT EXISTS baseline_profiles (
+                    profile_id VARCHAR(64) NOT NULL,
+                    profile_name VARCHAR(128) NOT NULL,
+                    pipeline_type ENUM('ACOUSTIC', 'SEISMIC') NOT NULL,
+                    source_label VARCHAR(255) NOT NULL,
+                    sample_rate_hz DOUBLE NOT NULL,
+                    frame_count INT NOT NULL,
+                    created_at TIMESTAMP(3) NOT NULL,
+                    mean_rms DOUBLE NOT NULL,
+                    std_rms DOUBLE NOT NULL,
+                    mean_peak DOUBLE NOT NULL,
+                    mean_dom_freq_hz DOUBLE NOT NULL,
+                    mean_centroid_hz DOUBLE NOT NULL,
+                    low_band_ratio DOUBLE NOT NULL,
+                    mid_band_ratio DOUBLE NOT NULL,
+                    high_band_ratio DOUBLE NOT NULL,
+                    stability_score DOUBLE NOT NULL,
+                    dominant_label VARCHAR(64) NOT NULL,
+                    notes VARCHAR(512) NOT NULL,
+                    PRIMARY KEY (profile_id),
+                    INDEX idx_baseline_created (created_at)
+                ) ENGINE=InnoDB
+                """,
+                """
+                CREATE TABLE IF NOT EXISTS anomaly_episodes (
+                    episode_id VARCHAR(64) NOT NULL,
+                    session_id VARCHAR(64) NOT NULL,
+                    device_id VARCHAR(64) NOT NULL,
+                    pipeline_type ENUM('ACOUSTIC', 'SEISMIC') NOT NULL,
+                    data_origin ENUM('LIVE_HARDWARE', 'RECORDED_DATASET', 'SYNTHETIC_TEST', 'REPLAY_SIMULATED') NOT NULL,
+                    severity ENUM('LOW', 'MEDIUM', 'HIGH', 'CRITICAL') NOT NULL,
+                    anomaly_type VARCHAR(64) NOT NULL,
+                    frame_count INT NOT NULL,
+                    first_seen_at TIMESTAMP(3) NOT NULL,
+                    last_seen_at TIMESTAMP(3) NOT NULL,
+                    peak_score DOUBLE NOT NULL,
+                    peak_metric_value DOUBLE NOT NULL,
+                    threshold_value DOUBLE NOT NULL,
+                    explanation VARCHAR(512) NOT NULL,
+                    PRIMARY KEY (episode_id),
+                    INDEX idx_episode_session_last (session_id, last_seen_at)
+                ) ENGINE=InnoDB
+                """,
+                """
+                CREATE TABLE IF NOT EXISTS analysis_reports (
+                    report_id VARCHAR(64) NOT NULL,
+                    session_id VARCHAR(64) NOT NULL,
+                    generated_at TIMESTAMP(3) NOT NULL,
+                    generation_mode VARCHAR(32) NOT NULL,
+                    window_seconds INT NOT NULL,
+                    pipeline_type ENUM('ACOUSTIC', 'SEISMIC') NOT NULL,
+                    data_origin ENUM('LIVE_HARDWARE', 'RECORDED_DATASET', 'SYNTHETIC_TEST', 'REPLAY_SIMULATED') NOT NULL,
+                    source_name VARCHAR(255) NOT NULL,
+                    dominant_label VARCHAR(64) NOT NULL,
+                    stability_score DOUBLE NOT NULL,
+                    mean_rms DOUBLE NOT NULL,
+                    max_peak DOUBLE NOT NULL,
+                    mean_dom_freq_hz DOUBLE NOT NULL,
+                    anomaly_count INT NOT NULL,
+                    baseline_profile_name VARCHAR(128) NULL,
+                    report_json MEDIUMTEXT NOT NULL,
+                    PRIMARY KEY (report_id),
+                    INDEX idx_reports_generated (generated_at),
+                    INDEX idx_reports_session (session_id)
+                ) ENGINE=InnoDB
+                """,
+                """
+                CREATE TABLE IF NOT EXISTS frame_research_metrics (
+                    frame_id VARCHAR(64) NOT NULL,
+                    session_id VARCHAR(64) NOT NULL,
+                    spectral_flatness DOUBLE NOT NULL,
+                    spectral_rolloff_hz DOUBLE NOT NULL,
+                    subband_ratios_json VARCHAR(256) NOT NULL,
+                    explanation_summary VARCHAR(512) NOT NULL,
+                    top_contributions_json VARCHAR(512) NOT NULL,
+                    captured_at TIMESTAMP(3) NOT NULL,
+                    PRIMARY KEY (frame_id),
+                    INDEX idx_research_session_time (session_id, captured_at)
+                ) ENGINE=InnoDB
+                """
+        };
+        try (Statement st = conn.createStatement()) {
+            for (String ddl : ddlStatements) {
+                st.execute(ddl);
+            }
         }
     }
 
@@ -202,6 +320,16 @@ public class MySqlWaveformRepository implements WaveformRepository {
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
 
+        String insertResearch = """
+                INSERT INTO frame_research_metrics (
+                    frame_id, session_id, spectral_flatness, spectral_rolloff_hz,
+                    subband_ratios_json, explanation_summary, top_contributions_json, captured_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    explanation_summary = VALUES(explanation_summary),
+                    top_contributions_json = VALUES(top_contributions_json)
+                """;
+
         Connection conn = null;
         try {
             conn = borrowConnection();
@@ -270,6 +398,20 @@ public class MySqlWaveformRepository implements WaveformRepository {
                         }
                         ps.executeBatch();
                     }
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(insertResearch)) {
+                    ps.setString(1, f.getFrameId());
+                    ps.setString(2, f.getSessionId());
+                    ps.setDouble(3, f.getSpectralFlatness());
+                    ps.setDouble(4, f.getSpectralRolloffHz());
+                    ps.setString(5, gson.toJson(f.getSubBandEnergyRatios()));
+                    String expl = c.getExplanationSummary() == null ? "" : c.getExplanationSummary();
+                    ps.setString(6, expl.length() > 500 ? expl.substring(0, 500) : expl);
+                    String contribJson = gson.toJson(c.getFeatureContributions());
+                    ps.setString(7, contribJson.length() > 500 ? contribJson.substring(0, 500) : contribJson);
+                    ps.setTimestamp(8, new Timestamp(f.getTimestampMillis()));
+                    ps.executeUpdate();
                 }
                 conn.commit();
             } catch (SQLException inner) {
@@ -426,6 +568,252 @@ public class MySqlWaveformRepository implements WaveformRepository {
             }
         } catch (SQLException e) {
             LOG.log(Level.WARNING, "Failed to query anomalies from MySQL", e);
+        } finally {
+            releaseConnection(conn);
+        }
+        return out;
+    }
+
+    @Override
+    public void saveBaselineProfile(BaselineProfile p) {
+        if (p == null) {
+            return;
+        }
+        String sql = """
+                INSERT INTO baseline_profiles (
+                    profile_id, profile_name, pipeline_type, source_label, sample_rate_hz,
+                    frame_count, created_at, mean_rms, std_rms, mean_peak,
+                    mean_dom_freq_hz, mean_centroid_hz, low_band_ratio, mid_band_ratio,
+                    high_band_ratio, stability_score, dominant_label, notes
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    profile_name = VALUES(profile_name),
+                    notes = VALUES(notes)
+                """;
+        Connection conn = null;
+        try {
+            conn = borrowConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, p.getProfileId());
+                ps.setString(2, p.getProfileName());
+                ps.setString(3, p.getPipelineType().name());
+                ps.setString(4, p.getSourceLabel());
+                ps.setDouble(5, p.getSampleRateHz());
+                ps.setInt(6, p.getFrameCount());
+                ps.setTimestamp(7, new Timestamp(p.getCreatedAtMillis()));
+                ps.setDouble(8, p.getMeanRms());
+                ps.setDouble(9, p.getStdRms());
+                ps.setDouble(10, p.getMeanPeak());
+                ps.setDouble(11, p.getMeanDomFreqHz());
+                ps.setDouble(12, p.getMeanCentroidHz());
+                ps.setDouble(13, p.getLowBandRatio());
+                ps.setDouble(14, p.getMidBandRatio());
+                ps.setDouble(15, p.getHighBandRatio());
+                ps.setDouble(16, p.getStabilityScore());
+                ps.setString(17, p.getDominantLabel());
+                ps.setString(18, p.getNotes());
+                ps.executeUpdate();
+            }
+        } catch (SQLException e) {
+            LOG.log(Level.WARNING, "Failed saving baseline profile: " + p.getProfileId(), e);
+        } finally {
+            releaseConnection(conn);
+        }
+    }
+
+    @Override
+    public List<BaselineProfile> listBaselineProfiles() {
+        String sql = "SELECT * FROM baseline_profiles ORDER BY created_at DESC LIMIT 100";
+        List<BaselineProfile> out = new ArrayList<>();
+        Connection conn = null;
+        try {
+            conn = borrowConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(new BaselineProfile(
+                            rs.getString("profile_id"),
+                            rs.getString("profile_name"),
+                            PipelineType.valueOf(rs.getString("pipeline_type")),
+                            rs.getString("source_label"),
+                            rs.getDouble("sample_rate_hz"),
+                            rs.getInt("frame_count"),
+                            rs.getTimestamp("created_at").getTime(),
+                            rs.getDouble("mean_rms"),
+                            rs.getDouble("std_rms"),
+                            rs.getDouble("mean_peak"),
+                            rs.getDouble("mean_dom_freq_hz"),
+                            rs.getDouble("mean_centroid_hz"),
+                            rs.getDouble("low_band_ratio"),
+                            rs.getDouble("mid_band_ratio"),
+                            rs.getDouble("high_band_ratio"),
+                            rs.getDouble("stability_score"),
+                            rs.getString("dominant_label"),
+                            rs.getString("notes")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            LOG.log(Level.WARNING, "Failed listing baseline profiles", e);
+        } finally {
+            releaseConnection(conn);
+        }
+        return out;
+    }
+
+    @Override
+    public void saveAnomalyEpisode(AggregatedAnomalyEvent ep) {
+        if (ep == null) {
+            return;
+        }
+        String sql = """
+                INSERT INTO anomaly_episodes (
+                    episode_id, session_id, device_id, pipeline_type, data_origin,
+                    severity, anomaly_type, frame_count, first_seen_at, last_seen_at,
+                    peak_score, peak_metric_value, threshold_value, explanation
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    severity = VALUES(severity),
+                    frame_count = VALUES(frame_count),
+                    last_seen_at = VALUES(last_seen_at),
+                    peak_score = VALUES(peak_score),
+                    peak_metric_value = VALUES(peak_metric_value),
+                    threshold_value = VALUES(threshold_value),
+                    explanation = VALUES(explanation)
+                """;
+        Connection conn = null;
+        try {
+            conn = borrowConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, ep.getEpisodeId());
+                ps.setString(2, ep.getSessionId());
+                ps.setString(3, ep.getDeviceId());
+                ps.setString(4, ep.getPipelineType().name());
+                ps.setString(5, ep.getDataOrigin().name());
+                ps.setString(6, ep.getSeverity().name());
+                ps.setString(7, ep.getAnomalyType());
+                ps.setInt(8, ep.getFrameCount());
+                ps.setTimestamp(9, new Timestamp(ep.getFirstSeenMillis()));
+                ps.setTimestamp(10, new Timestamp(ep.getLastSeenMillis()));
+                ps.setDouble(11, ep.getPeakScore());
+                ps.setDouble(12, ep.getPeakMetricValue());
+                ps.setDouble(13, ep.getThresholdValue());
+                ps.setString(14, ep.getExplanation());
+                ps.executeUpdate();
+            }
+        } catch (SQLException e) {
+            LOG.log(Level.WARNING, "Failed saving anomaly episode: " + ep.getEpisodeId(), e);
+        } finally {
+            releaseConnection(conn);
+        }
+    }
+
+    @Override
+    public List<AggregatedAnomalyEvent> findRecentAnomalyEpisodes(int limit) {
+        String sql = "SELECT * FROM anomaly_episodes ORDER BY last_seen_at DESC LIMIT ?";
+        List<AggregatedAnomalyEvent> out = new ArrayList<>();
+        Connection conn = null;
+        try {
+            conn = borrowConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, Math.max(1, limit));
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        out.add(new AggregatedAnomalyEvent(
+                                rs.getString("episode_id"),
+                                rs.getString("session_id"),
+                                rs.getString("device_id"),
+                                PipelineType.valueOf(rs.getString("pipeline_type")),
+                                DataOrigin.valueOf(rs.getString("data_origin")),
+                                AnomalyEvent.Severity.valueOf(rs.getString("severity")),
+                                rs.getString("anomaly_type"),
+                                rs.getInt("frame_count"),
+                                rs.getTimestamp("first_seen_at").getTime(),
+                                rs.getTimestamp("last_seen_at").getTime(),
+                                rs.getDouble("peak_score"),
+                                rs.getDouble("peak_metric_value"),
+                                rs.getDouble("threshold_value"),
+                                rs.getString("explanation")
+                        ));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            LOG.log(Level.WARNING, "Failed listing anomaly episodes", e);
+        } finally {
+            releaseConnection(conn);
+        }
+        return out;
+    }
+
+    @Override
+    public void saveAnalysisReport(AnalysisReport report) {
+        if (report == null) {
+            return;
+        }
+        WindowAnalysisSummary s = report.getWindowSummary();
+        String sql = """
+                INSERT INTO analysis_reports (
+                    report_id, session_id, generated_at, generation_mode, window_seconds,
+                    pipeline_type, data_origin, source_name, dominant_label,
+                    stability_score, mean_rms, max_peak, mean_dom_freq_hz,
+                    anomaly_count, baseline_profile_name, report_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE report_json = VALUES(report_json)
+                """;
+        Connection conn = null;
+        try {
+            conn = borrowConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, report.getReportId());
+                ps.setString(2, report.getSessionId());
+                ps.setTimestamp(3, new Timestamp(report.getGeneratedAtMillis()));
+                ps.setString(4, report.getGenerationMode());
+                ps.setInt(5, report.getWindowSeconds());
+                ps.setString(6, report.getPipelineType().name());
+                ps.setString(7, report.getDataOrigin().name());
+                ps.setString(8, report.getSourceName());
+                ps.setString(9, s == null ? "UNKNOWN" : s.getDominantLabel());
+                ps.setDouble(10, s == null ? 0.0 : s.getStabilityScore());
+                ps.setDouble(11, s == null ? 0.0 : s.getMeanRms());
+                ps.setDouble(12, s == null ? 0.0 : s.getMaxPeak());
+                ps.setDouble(13, s == null ? 0.0 : s.getMeanDominantFreqHz());
+                ps.setInt(14, report.getAggregatedAnomalies().size());
+                if (report.getBaselineComparison() != null) {
+                    ps.setString(15, report.getBaselineComparison().getProfileName());
+                } else {
+                    ps.setNull(15, Types.VARCHAR);
+                }
+                ps.setString(16, gson.toJson(report));
+                ps.executeUpdate();
+            }
+        } catch (SQLException e) {
+            LOG.log(Level.WARNING, "Failed saving analysis report: " + report.getReportId(), e);
+        } finally {
+            releaseConnection(conn);
+        }
+    }
+
+    @Override
+    public List<AnalysisReport> findRecentAnalysisReports(int limit) {
+        String sql = "SELECT report_json FROM analysis_reports ORDER BY generated_at DESC LIMIT ?";
+        List<AnalysisReport> out = new ArrayList<>();
+        Connection conn = null;
+        try {
+            conn = borrowConnection();
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, Math.max(1, limit));
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        AnalysisReport parsed = gson.fromJson(rs.getString("report_json"), AnalysisReport.class);
+                        if (parsed != null) {
+                            out.add(parsed);
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            LOG.log(Level.WARNING, "Failed querying analysis reports", e);
         } finally {
             releaseConnection(conn);
         }

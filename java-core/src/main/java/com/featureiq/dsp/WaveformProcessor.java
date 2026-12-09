@@ -117,7 +117,10 @@ public class WaveformProcessor {
                 segments.size(),
                 activeCount,
                 activeRatio,
-                segments
+                segments,
+                spectrum.getSubBandEnergyRatios(),
+                spectrum.getSpectralFlatness(),
+                spectrum.getSpectralRolloffHz()
         );
     }
 

@@ -1,25 +1,48 @@
-# FeatureIQ — Intelligent Waveform Analysis and Classification System
+# FeatureIQ — Intelligent Edge AI Acoustic & Waveform Analysis System
 
-FeatureIQ is an end-to-end waveform signal processing, Edge AI classification, Java RMI backend, MySQL persistence, and dark-themed Java Swing visualization platform built for ESP32-WROOM-32 + INMP441 acoustic acquisition and offline recorded acoustic/seismic waveform analysis.
+FeatureIQ is an end-to-end waveform signal processing, Edge AI classification, intelligent window interpretation, anomaly episode aggregation, baseline drift monitoring, automated reporting, and MySQL persistence platform built around a Java RMI backend, dark-themed Java Swing GUI, and ESP32-WROOM-32 + INMP441 hardware.
+
+---
 
 ## Repository Structure
 
 ```text
 FeatureIQ/
-├── docker/         # Multi-stage Dockerfiles (backend, Swing/noVNC, Demo Center) & X11 script
-├── demo-center/    # Read-only browser Faculty Demonstration Center (Java HTTP + SQL/RMI)
-├── firmware/       # ESP32-WROOM-32 + INMP441 I2S Arduino firmware & exported Edge AI header
-├── java-core/      # DSP engine, data structures, RMI, FIQ1 Serial auto-detect, JDBC
-├── edge-ai/        # Python ML pipelines (ESC-50 acoustic + EarthScope seismic) & parity tests
-├── database/       # MySQL schema (schema.sql) and db.properties.template
-├── datasets/       # Downloaded 16 kHz acoustic WAVs and 100 Hz seismic CSVs + replay clips
-├── dashboard/      # Dark-themed Java Swing GUI client communicating via Java RMI
+├── docker/         # Multi-stage Dockerfiles (backend + Swing/noVNC dashboard)
+├── firmware/       # ESP32-WROOM-32 + INMP441 firmware (Wi-Fi UDP/TCP primary, USB fallback, Edge AI C++)
+├── java-core/      # DSP engine, 10/30/60s analyzer, interpreter, baselines, reports, Wi-Fi/USB bridges, RMI, JDBC
+├── edge-ai/        # Python ML pipelines (ESC-50, MIMII 0dB, EarthScope), XAI & benchmark suite
+├── database/       # MySQL 9-table schema (schema.sql) and db.properties.template
+├── datasets/       # Bundled 16 kHz ESC-50/MIMII acoustic WAVs and 100 Hz seismic CSV traces
+├── dashboard/      # Dark-themed HiDPI Java Swing GUI + Faculty Demo Launcher UI
 ├── tests/          # Cross-language C++/Python DSP integration test
-├── scripts/        # Executable setup, build, test, db-init, and run automation scripts
-└── docs/           # Architecture diagrams, PROJECT_REPORT.md, DOCKER_DEPLOYMENT.md, VIVA_GUIDE.md
+├── scripts/        # setup.sh, build.sh, test.sh, init-db.sh, run.sh, demo-launcher.sh
+└── docs/           # Architecture/RMI/ER/Docker diagrams, screenshots, reports & viva guide
 ```
 
-## Plug-and-Play Docker Compose Quick Start (Zero Host Dependencies)
+---
+
+## Key Capabilities
+
+1. **Wireless ESP32 Provisioning & Telemetry (Primary Wi-Fi + Safe USB Fallback)**:
+   - Firmware (`firmware/FeatureIQ_ESP32/FeatureIQ_ESP32.ino`, v2.0.0) loads Wi-Fi credentials safely from ESP32 NVS `Preferences` (`SET_WIFI` / `CLEAR_WIFI`) or optional gitignored `wifi_secrets.h` (`wifi_secrets.h.template`), defers TCP/UDP initialization cleanly until `WL_CONNECTED`, broadcasts `FIQ1` discovery beacons over UDP port `47890`, and streams `FIQ1` JSON frames over TCP port `47891`.
+   - Swing Dashboard provides a dedicated **Wi-Fi Setup...** dialog (`WifiSetupDialog`) backed by an **AES-256-GCM authenticated, loopback/internal-network restricted `LocalManagementServer`** (`18443`, zero passwords over unauthenticated RMI, full credential redaction in `Esp32SerialBridge` / `Esp32WifiBridge`), polling `Fiq1ProtocolParser.StatusInfo` without interrupting active USB streaming and verifying the wireless FIQ1 endpoint before switching transport (with automatic USB rollback on failure).
+2. **18-Feature DSP, Saabas Explainable AI & Dynamic Interpretation**:
+   - `WaveformProcessor` & `FastFourierTransform`: 512-point periodic Hann FFT, RMS, Peak, Mean, Variance, StdDev, ZCR, Crest Factor, Dominant Frequency, Spectral Centroid/Bandwidth, Low/Mid/High energy ratios, plus **6 logarithmic-octave sub-band ratios (`<250, 250–500, 500–1k, 1k–2k, 2k–4k, >=4k Hz`), Spectral Flatness, and 85% Spectral Rolloff Hz**.
+   - `DecisionTreeModel` & `WaveformClassifier`: Deterministic `JAVA_ACOUSTIC_ENHANCED_TREE` (`70.71%` ESC-50 frame accuracy / `75.00%` clip majority accuracy, `100%` C++/Python parity) with **exact Saabas path-based per-frame feature contributions** (verified max error `2.22e-16`).
+   - `WaveformWindowAnalyzer` & `IntelligentInterpreter`: Rolling `10s / 30s / 60s` summaries, Signal Stability Score (`0–100`), and dynamic scientific explanations separating `LIVE_HARDWARE` vs `RECORDED_DATASET`.
+3. **Safeguarded Adaptive Baselines, M-of-N Anomaly Episodes & Reports**:
+   - `AnomalyDetector` & `AnomalyEpisodeAggregator`: Robust `Median + 1.4826*MAD` + 6-band log-spectral distance with **`3-of-5` temporal persistence** (`-40.00%` overall MIMII `0 dB` false alarm reduction, `+0.1198` ROC-AUC gain), **poisoning-resistant baseline gating** (`0.0%` drift on abnormal bursts vs `+49.7%` unguarded EWMA), and contiguous episode merging.
+   - `BaselineManager` & `ReportGenerator`: Reference profile comparison, automatic 30s / on-demand TXT and RFC-4180 CSV reports including XAI drivers and spectral shape metrics.
+   - Optional **ESP32 GPIO 27 Buzzer (`SET_BUZZER`)**: Disabled by default, protected by a `120 ms` pulse + `500 ms` acoustic tail self-feedback mute (`"feedbackSuppressed": true`) + `8s` cooldown and NPN transistor wiring guidance (`docs/submission_assets/07_circuit_esp32_inmp441.png`).
+4. **Non-Destructive MySQL Migrations**:
+   - `MySqlWaveformRepository` preserves all core tables (`devices`, `waveform_sessions`, `waveform_features`, `classification_results`, `anomaly_events`) and idempotently initializes `anomaly_episodes`, `baseline_profiles`, `analysis_reports`, and `frame_research_metrics` via `CREATE TABLE IF NOT EXISTS` without requiring DB `REFERENCES` privileges.
+
+See [docs/RESEARCH_BENCHMARK_REPORT.md](docs/RESEARCH_BENCHMARK_REPORT.md) for verified literature citations, MIMII `0 dB` evaluation tables, ablation studies, and ESP32 continual learning feasibility analysis.
+
+---
+
+## Plug-and-Play Docker Compose Quick Start
 
 Run FeatureIQ with zero local Java, Maven, MySQL, Python, or Arduino IDE setup:
 
@@ -28,46 +51,39 @@ cp -n .env.docker.example .env
 docker compose up -d --build
 ```
 
-Then open in your browser:
+Open the live interactive Java Swing dashboard in your browser:
+- **FeatureIQ Swing Dashboard (noVNC)**: **[http://localhost:6080](http://localhost:6080)**
 
-- **FeatureIQ Swing Dashboard (via noVNC)**: **[http://localhost:6080](http://localhost:6080)**
-- **Faculty Demonstration Center (Read-Only Browser Portal)**: **[http://localhost:8080](http://localhost:8080)** (live container health probes, live waveform & FFT monitor, read-only MySQL tables/rows, Java source/data structures/RMI/JDBC/firmware code viewer, Surefire test reports, SVG/PNG diagrams, and formatted docs).
-- **Live GitHub Pages Web UI**: **[https://siddharth070707.github.io/FeatureIQ/](https://siddharth070707.github.io/FeatureIQ/)** (deployed automatically via `.github/workflows/deploy-pages.yml`).
-  - **With Local Docker Running (`docker compose up -d`)**: Plug in your ESP32 via USB (`featureiq-backend` auto-detects `ttyACM*`/`ttyUSB*`) and click **Allow** on your browser's one-time *Local Network Access* prompt (or click **Connect Local Docker Bridge (:8080)**) to stream live waveforms, FFT spectrum, Edge AI, and MySQL tables directly on `github.io`.
-  - **Direct Browser USB (Without Docker)**: In Chrome/Edge on `github.io`, click **Connect ESP32 USB (Web Serial)** once to grant `115200` baud `FIQ1` serial access (subsequent plug-ins reconnect automatically; note that serial ports cannot be opened by Docker and Chrome Web Serial simultaneously).
+See [docs/DOCKER_DEPLOYMENT.md](docs/DOCKER_DEPLOYMENT.md) for Wi-Fi manual IP vs. Linux host-network UDP broadcast override (`docker-compose.wifi-host.yml`), offline `.tar` image packaging, and platform/network caveats.
 
-- **MySQL 8.4** auto-initializes `database/schema.sql` into persistent volume `featureiq_mysql_data`.
-- **ESP32 Auto-Detection** scans `/host-dev/ttyACM*` and `/host-dev/ttyUSB*` via the `FIQ1` handshake at `115200` baud (non-privileged container using `device_cgroup_rules`). Connect the pre-flashed ESP32 before or after startup to auto-switch the dashboard into **Live Acoustic Acquisition** with USB hot-plug recovery.
-- See [docs/DOCKER_DEPLOYMENT.md](docs/DOCKER_DEPLOYMENT.md) for offline `.tar` image packaging (`docker save`/`load`) and Linux vs Windows/macOS USB passthrough limitations.
+---
 
-## Local Quick Start (Recorded Acoustic & Seismic Modes — No Hardware Required)
+## Local Build, Test & Faculty Demonstration Commands
 
-1. **Build Java modules & verify firmware compilation**:
+1. **Build & install Java modules + compile ESP32 firmware**:
    ```bash
    ./scripts/build.sh
    ```
-2. **Run all automated tests** (Java JUnit 5, Edge AI C++ parity, firmware compile check):
+2. **Run automated test suite** (Java JUnit 5, Edge AI C++ parity, cross-language DSP, ESP32 compile):
    ```bash
    ./scripts/test.sh
    ```
-3. **Launch the Java RMI Server and Swing Dashboard**:
+3. **Initialize MySQL database (optional native host DB)**:
+   ```bash
+   cp database/db.properties.template database/db.properties
+   ./scripts/init-db.sh
+   ```
+4. **Launch RMI Server + Java Swing Dashboard natively**:
    ```bash
    ./scripts/run.sh
    ```
-   In the dashboard, select **Recorded Acoustic Waveform Replay** or **Recorded Seismic Waveform Analysis**, pick a dataset from **Source**, and click **Start**.
-
-## Optional: MySQL Database Initialization
-
-1. Copy the template and set valid credentials:
+5. **Launch Faculty Demonstration Launcher** (GUI or CLI interactive inspector for code, data structures, RMI, JDBC, MySQL tables/reports, firmware, Docker, diagrams, tests):
    ```bash
-   cp database/db.properties.template database/db.properties
+   ./scripts/demo-launcher.sh          # Graphical Swing launcher (12 actions)
+   ./scripts/demo-launcher.sh --cli    # Terminal interactive menu
    ```
-   *(Or export `FEATUREIQ_DB_URL`, `FEATUREIQ_DB_USER`, and `FEATUREIQ_DB_PASSWORD`.)*
-2. Initialize the `featureiq` schema:
-   ```bash
-   ./scripts/init-db.sh
-   ```
-   If MySQL credentials are not yet configured, the Java backend automatically operates using `InMemoryWaveformRepository` and displays `DB: IN-MEMORY FALLBACK` in the dashboard.
+
+---
 
 ## Hardware Wiring (ESP32-WROOM-32 + INMP441)
 
@@ -80,9 +96,11 @@ Then open in your browser:
 | `SD` | `GPIO33` |
 | `L/R` | `GND` |
 
-Compile-only verification (do not upload without confirming your serial port):
+Configure Wi-Fi securely via serial command (`{"cmd":"SET_WIFI","ssid":"...","password":"..."}`) or by copying `firmware/FeatureIQ_ESP32/wifi_secrets.h.template` to gitignored `wifi_secrets.h`. Compile-only check:
 ```bash
 /opt/arduino-ide/resources/app/lib/backend/resources/arduino-cli compile --fqbn esp32:esp32:esp32 firmware/FeatureIQ_ESP32
 ```
 
-See [docs/RETURN_CHECKLIST.md](docs/RETURN_CHECKLIST.md) for physical testing steps and [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md) for complete architecture and evaluation metrics.
+> **Scientific Scope**: Amplitudes use normalized waveform units (not calibrated dB SPL). Model parity (4630/4630 C++/JSON frames) measures implementation equivalence rather than diagnostic certainty. Physical Wi-Fi ESP32 live hardware testing remains pending until hardware is connected on LAN/USB.
+
+See [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md), [docs/VIVA_GUIDE.md](docs/VIVA_GUIDE.md), and [docs/RETURN_CHECKLIST.md](docs/RETURN_CHECKLIST.md).

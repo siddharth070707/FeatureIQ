@@ -27,6 +27,7 @@ firmware/build/
 .env
 *.local.properties
 database/db.properties
+firmware/FeatureIQ_ESP32/wifi_secrets.h
 
 # Logs & temporary captures
 *.log
@@ -35,3 +36,12 @@ hs_err_pid*
 # Static site staging
 _site/
 dist/
+
+# Local backups and secrets
+*.bak
+wifi_secrets.h
+.env
+.env.docker
+*.key
+*.pem
+*.sql.gz

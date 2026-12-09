@@ -1,0 +1,24 @@
+# Optional Linux host-networking override for zero-config UDP broadcast discovery (255.255.255.255:47890)
+# Usage on Linux:
+#   docker compose -f docker-compose.yml -f docker-compose.wifi-host.yml up -d
+# MySQL keeps bridge port 3307 (no conflict with host MySQL 3306); backend joins host LAN for UDP broadcast.
+
+services:
+  featureiq-backend:
+    network_mode: host
+    ports: []
+    environment:
+      FEATUREIQ_DB_URL: jdbc:mysql://127.0.0.1:${FEATUREIQ_DOCKER_MYSQL_PORT:-3307}/featureiq?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      FEATUREIQ_RMI_PUBLIC_HOST: 127.0.0.1
+      FEATUREIQ_RMI_PORT: ${FEATUREIQ_DOCKER_RMI_PORT:-11099}
+      FEATUREIQ_RMI_OBJECT_PORT: "1100"
+      FEATUREIQ_MGMT_BIND: 127.0.0.1
+      FEATUREIQ_ALLOW_INTERNAL_MGMT: "false"
+
+  featureiq-dashboard:
+    network_mode: host
+    ports: []
+    environment:
+      FEATUREIQ_RMI_HOST: 127.0.0.1
+      FEATUREIQ_RMI_PORT: ${FEATUREIQ_DOCKER_RMI_PORT:-11099}
+      FEATUREIQ_MGMT_HOST: 127.0.0.1

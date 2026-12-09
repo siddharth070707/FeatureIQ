@@ -17,133 +17,92 @@
   <rect width="1600" height="960" fill="#ffffff"/>
   <rect x="20" y="20" width="1560" height="920" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
 
-  <text x="800" y="64" text-anchor="middle" font-size="28" font-weight="bold" fill="#0f172a">FeatureIQ — Portable Plug-and-Play Docker System Architecture</text>
-  <text x="800" y="92" text-anchor="middle" font-size="15" fill="#475569">Non-Privileged USB Serial FIQ1 Auto-Detection, Multi-Container RMI + MySQL 8.4 Stack, and Browser noVNC Delivery</text>
+  <text x="800" y="64" text-anchor="middle" font-size="27" font-weight="bold" fill="#0f172a">FeatureIQ — Portable 3-Container Docker Compose Architecture</text>
+  <text x="800" y="92" text-anchor="middle" font-size="14.5" fill="#475569">Wireless Wi-Fi Primary + Non-Privileged USB Fallback, MySQL 8.4 Persistence &amp; Browser noVNC Swing Delivery</text>
 
   <!-- Host Hardware Zone -->
-  <rect x="46" y="122" width="330" height="390" rx="12" fill="#fff7ed" stroke="#f59e0b" stroke-width="2.5"/>
-  <text x="211" y="152" text-anchor="middle" font-size="18" font-weight="bold" fill="#9a3412">Ubuntu Host Hardware Layer</text>
+  <rect x="46" y="122" width="350" height="440" rx="12" fill="#fff7ed" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="221" y="152" text-anchor="middle" font-size="17.5" font-weight="bold" fill="#9a3412">Hardware &amp; LAN Transport</text>
 
-  <rect x="68" y="176" width="286" height="122" rx="8" fill="#ffffff" stroke="#fb923c" stroke-width="1.8"/>
-  <text x="211" y="202" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">INMP441 I2S MEMS Mic</text>
-  <text x="211" y="224" text-anchor="middle" font-size="13" fill="#334155">16 kHz / 24-bit Left Slot</text>
-  <text x="211" y="246" text-anchor="middle" font-size="12" fill="#475569">SCK: GPIO26 | WS: GPIO25 | SD: GPIO33</text>
-  <text x="211" y="268" text-anchor="middle" font-size="12" fill="#475569">512-Sample Frame / Hann FFT / Edge Tree</text>
+  <rect x="68" y="176" width="306" height="150" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="221" y="202" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">ESP32 Wi-Fi (Primary)</text>
+  <text x="221" y="224" text-anchor="middle" font-size="12.5" fill="#334155">LAN UDP Discovery: Port 47890</text>
+  <text x="221" y="246" font-size="12" text-anchor="middle" fill="#475569">TCP Telemetry: Port 47891 (FIQ1)</text>
+  <text x="221" y="268" font-size="12" text-anchor="middle" fill="#475569">Bridge NAT: FEATUREIQ_ESP32_WIFI_HOST</text>
+  <text x="221" y="290" font-size="12" text-anchor="middle" fill="#475569">or UI "Wi-Fi IP..." connect</text>
+  <text x="221" y="312" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#0f766e">Override: docker-compose.wifi-host.yml (Linux LAN)</text>
 
-  <line x1="211" y1="298" x2="211" y2="336" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+  <rect x="68" y="346" width="306" height="190" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <text x="221" y="372" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">USB Serial Fallback (Linux)</text>
+  <text x="221" y="394" text-anchor="middle" font-size="12.5" fill="#334155">Host /dev/ttyACM* or /dev/ttyUSB*</text>
+  <text x="221" y="416" text-anchor="middle" font-size="12" fill="#475569">Mapped /dev -&gt; /host-dev (c 166 / 188)</text>
+  <text x="221" y="438" text-anchor="middle" font-size="12" fill="#475569">115200 baud FIQ1 (when Wi-Fi absent)</text>
+  <text x="221" y="460" text-anchor="middle" font-size="12" fill="#475569">Firmware enforces single transport</text>
+  <text x="221" y="486" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#b45309">macOS / Windows VM caveat documented</text>
+  <text x="221" y="506" text-anchor="middle" font-size="11.5" fill="#9a3412">Wi-Fi Manual IP works cross-platform</text>
 
-  <rect x="68" y="342" width="286" height="142" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-  <text x="211" y="368" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">ESP32-WROOM-32 USB Serial</text>
-  <text x="211" y="392" text-anchor="middle" font-size="13" fill="#334155">Linux /dev/ttyACM* or /dev/ttyUSB*</text>
-  <text x="211" y="414" text-anchor="middle" font-size="12" fill="#475569">FIQ1 JSON Protocol @ 115200 baud</text>
-  <text x="211" y="436" text-anchor="middle" font-size="12" fill="#475569">Hot-Plug Safe (Before or After Up)</text>
-  <text x="211" y="458" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">Mapped /dev -&gt; /host-dev (c 166/188)</text>
+  <!-- Browser Zone -->
+  <rect x="46" y="592" width="350" height="310" rx="12" fill="#f0fdf4" stroke="#10b981" stroke-width="2.5"/>
+  <text x="221" y="624" text-anchor="middle" font-size="17.5" font-weight="bold" fill="#065f46">Faculty Browser &amp; CLI</text>
 
-  <!-- Faculty Browser Zone -->
-  <rect x="46" y="544" width="330" height="356" rx="12" fill="#f0fdf4" stroke="#10b981" stroke-width="2.5"/>
-  <text x="211" y="576" text-anchor="middle" font-size="18" font-weight="bold" fill="#065f46">Faculty Browser Client</text>
+  <rect x="68" y="650" width="306" height="118" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="1.8"/>
+  <text x="221" y="676" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Swing Dashboard (noVNC)</text>
+  <text x="221" y="700" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#047857">http://localhost:6080</text>
+  <text x="221" y="724" text-anchor="middle" font-size="12" fill="#475569">Waveforms, FFT, 10/30/60s Analysis,</text>
+  <text x="221" y="744" text-anchor="middle" font-size="12" fill="#475569">Baselines, Episodes &amp; TXT/CSV Export</text>
 
-  <rect x="68" y="602" width="286" height="130" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="1.8"/>
-  <text x="211" y="630" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Zero-Install Web UI</text>
-  <text x="211" y="654" text-anchor="middle" font-size="14" font-weight="bold" fill="#059669">http://localhost:6080</text>
-  <text x="211" y="678" text-anchor="middle" font-size="12" fill="#475569">HTML5 noVNC WebSocket Client</text>
-  <text x="211" y="700" text-anchor="middle" font-size="12" fill="#475569">No Java / Maven / MySQL / IDE Needed</text>
+  <rect x="68" y="786" width="306" height="94" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="221" y="812" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">Terminal Demo Launcher</text>
+  <text x="221" y="834" text-anchor="middle" font-size="12" fill="#475569">scripts/demo-launcher.sh (12 actions)</text>
+  <text x="221" y="856" text-anchor="middle" font-size="12" fill="#475569">Inspects code, MySQL, firmware, Docker</text>
 
-  <rect x="68" y="754" width="286" height="122" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
-  <text x="211" y="782" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">Host Port Bindings</text>
-  <text x="211" y="806" text-anchor="middle" font-size="12" fill="#334155">UI / noVNC Web: 6080 -&gt; 6080</text>
-  <text x="211" y="828" text-anchor="middle" font-size="12" fill="#334155">MySQL Inspect (opt): 3307 -&gt; 3306</text>
-  <text x="211" y="850" text-anchor="middle" font-size="12" fill="#334155">Java RMI (opt): 11099 -&gt; 1099</text>
+  <!-- Docker Stack Boundary -->
+  <rect x="440" y="122" width="1115" height="780" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="10,5"/>
+  <text x="998" y="154" text-anchor="middle" font-size="18.5" font-weight="bold" fill="#1e3a8a">Docker Compose Stack (Bridge Network: featureiq-net | Non-Privileged Hardening)</text>
 
-  <!-- Docker Compose Network Zone -->
-  <rect x="416" y="122" width="1140" height="778" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
-  <text x="986" y="152" text-anchor="middle" font-size="19" font-weight="bold" fill="#1e3a8a">Docker Compose Network: featureiq-net (Bridge)</text>
+  <!-- Backend Container -->
+  <rect x="480" y="190" width="480" height="360" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+  <rect x="480" y="190" width="480" height="44" rx="12" fill="#2563eb"/>
+  <text x="720" y="219" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">featureiq-backend (Temurin JRE 21)</text>
+  <text x="505" y="262" font-size="13.5" font-weight="bold" fill="#0f172a">Ports: 11099-&gt;1099 (RMI) | 47890-&gt;47890/udp</text>
+  <text x="505" y="290" font-size="12.5" fill="#334155">- Esp32WifiBridge (Discovery + TCP Stream + Probe)</text>
+  <text x="505" y="314" font-size="12.5" fill="#334155">- Esp32SerialBridge (Non-destructive FIQ1 /host-dev)</text>
+  <text x="505" y="338" font-size="12.5" fill="#334155">- CircularBuffer + PriorityQueue + ProcessingQueue</text>
+  <text x="505" y="362" font-size="12.5" fill="#334155">- WaveformWindowAnalyzer (10s/30s/60s + Stability)</text>
+  <text x="505" y="386" font-size="12.5" fill="#334155">- AnomalyEpisodeAggregator + BaselineManager</text>
+  <text x="505" y="410" font-size="12.5" fill="#334155">- IntelligentInterpreter + ReportGenerator (TXT/CSV)</text>
+  <text x="505" y="446" font-size="12.5" font-weight="bold" fill="#1d4ed8">Security: cap_drop: [ALL], no-new-privileges:true</text>
+  <text x="505" y="472" font-size="12.5" fill="#15803d">Healthcheck: TCP check 127.0.0.1:1099 (healthy)</text>
+  <text x="505" y="498" font-size="12" fill="#475569">Bundled ESC-50 WAV, MIMII 0 dB &amp; EarthScope CSV datasets</text>
 
-  <!-- Container 1: featureiq-backend -->
-  <rect x="446" y="176" width="520" height="430" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-  <rect x="446" y="176" width="520" height="38" rx="10" fill="#1d4ed8"/>
-  <text x="706" y="201" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">Container: featureiq-backend (eclipse-temurin:21-jre)</text>
+  <!-- MySQL Container -->
+  <rect x="1030" y="190" width="490" height="360" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2.5"/>
+  <rect x="1030" y="190" width="490" height="44" rx="12" fill="#7c3aed"/>
+  <text x="1275" y="219" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">featureiq-mysql (mysql:8.4)</text>
+  <text x="1055" y="262" font-size="13.5" font-weight="bold" fill="#0f172a">Port: 3307-&gt;3306 (Zero conflict w/ local 3306)</text>
+  <text x="1055" y="290" font-size="12.5" fill="#334155">- Auto-runs database/schema.sql on fresh volume</text>
+  <text x="1055" y="314" font-size="12.5" fill="#334155">- Safe CREATE TABLE IF NOT EXISTS migrations</text>
+  <text x="1055" y="338" font-size="12.5" fill="#334155">- Preserves devices, sessions, features, classifications</text>
+  <text x="1055" y="362" font-size="12.5" fill="#334155">- Stores anomaly_episodes, baseline_profiles,</text>
+  <text x="1055" y="384" font-size="12.5" fill="#334155">  analysis_reports &amp; frame_research_metrics (9 tables)</text>
+  <text x="1055" y="422" font-size="12.5" font-weight="bold" fill="#6d28d9">Named Volume: featureiq_mysql_data (/var/lib/mysql)</text>
+  <text x="1055" y="448" font-size="12.5" fill="#15803d">Healthcheck: mysqladmin ping (healthy)</text>
 
-  <rect x="468" y="228" width="476" height="114" rx="8" fill="#f8fafc" stroke="#3b82f6" stroke-width="1.5"/>
-  <text x="706" y="250" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">Esp32AutoDetector + Esp32SerialBridge</text>
-  <text x="706" y="272" text-anchor="middle" font-size="12" fill="#334155">Scans /host-dev/ttyACM* &amp; ttyUSB* every ~2s | 20s cooldown non-FIQ1</text>
-  <text x="706" y="292" text-anchor="middle" font-size="12" fill="#334155">Verifies FIQ1 protocol (115200 baud) -&gt; Auto-Starts Live Acoustic</text>
-  <text x="706" y="312" text-anchor="middle" font-size="12" fill="#334155">cap_drop: [ALL] | no-new-privileges | group_add: dialout (20)</text>
-  <text x="706" y="330" text-anchor="middle" font-size="11" fill="#059669">Healthcheck: TCP 127.0.0.1:1099 | EOF Unplug Detection + Auto-Reconnect</text>
+  <!-- Dashboard Container -->
+  <rect x="480" y="592" width="1040" height="275" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+  <rect x="480" y="592" width="1040" height="44" rx="12" fill="#059669"/>
+  <text x="1000" y="621" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">featureiq-dashboard (Java Swing + Xvfb + openbox + x11vnc + noVNC)</text>
+  <text x="510" y="666" font-size="13.5" font-weight="bold" fill="#0f172a">Port: 6080-&gt;6080 HTTP/WebSocket | Connects via RMI -&gt; featureiq-backend:1099</text>
+  <text x="510" y="698" font-size="12.5" fill="#334155">- Displays real Java Swing GUI identically to desktop execution inside browser</text>
+  <text x="510" y="724" font-size="12.5" fill="#334155">- Live Waveform &amp; Hann FFT Spectrum | 10s/30s/60s Interpretation | Baseline Deviation | TXT/CSV Export</text>
+  <text x="510" y="750" font-size="12.5" fill="#334155">- FEATUREIQ_RMI_EMBEDDED_FALLBACK=false ensures strict containerized RMI separation</text>
+  <text x="510" y="776" font-size="12.5" fill="#15803d">- Healthcheck: curl -sf http://127.0.0.1:6080/vnc.html (healthy) | cap_drop: [ALL]</text>
+  <text x="510" y="810" font-size="12.5" font-weight="bold" fill="#065f46">Offline Packaging: docker save -o featureiq-docker-images.tar mysql:8.4 featureiq-backend:1.0.0 featureiq-dashboard:1.0.0</text>
 
-  <rect x="468" y="356" width="476" height="118" rx="8" fill="#f8fafc" stroke="#3b82f6" stroke-width="1.5"/>
-  <text x="706" y="378" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">Java Core Engine (DSP + ML + Data Structures)</text>
-  <text x="706" y="400" text-anchor="middle" font-size="12" fill="#334155">FrameProcessingQueue (ArrayBlockingQueue 256) -&gt; Worker</text>
-  <text x="706" y="420" text-anchor="middle" font-size="12" fill="#334155">FastFourierTransform + WaveformProcessor + AnomalyDetector</text>
-  <text x="706" y="440" text-anchor="middle" font-size="12" fill="#334155">CircularWaveformBuffer (16384) | AnomalyPriorityQueue | HashMap</text>
-  <text x="706" y="460" text-anchor="middle" font-size="12" fill="#334155">Recorded Datasets Mounted: ESC-50 WAVs + EarthScope Seismic CSVs</text>
-
-  <rect x="468" y="488" width="476" height="100" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="706" y="510" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">FeatureIQServerMain (Java RMI Registry)</text>
-  <text x="706" y="532" text-anchor="middle" font-size="12" fill="#334155">Bind: FeatureIQService | Registry: 1099 | Export Port: 1100</text>
-  <text x="706" y="552" text-anchor="middle" font-size="12" fill="#334155">FEATUREIQ_RMI_PUBLIC_HOST=featureiq-backend</text>
-  <text x="706" y="572" text-anchor="middle" font-size="12" fill="#334155">MySqlWaveformRepository (4-Conn Pool, Transactional JDBC)</text>
-
-  <!-- Container 2: featureiq-dashboard -->
-  <rect x="1006" y="176" width="520" height="430" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-  <rect x="1006" y="176" width="520" height="38" rx="10" fill="#047857"/>
-  <text x="1266" y="201" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">Container: featureiq-dashboard (Swing + noVNC)</text>
-
-  <rect x="1028" y="228" width="476" height="148" rx="8" fill="#f0fdf4" stroke="#10b981" stroke-width="1.5"/>
-  <text x="1266" y="252" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">FeatureIQDashboardFrame (Actual Java Swing GUI)</text>
-  <text x="1266" y="274" text-anchor="middle" font-size="12" fill="#334155">FEATUREIQ_RMI_EMBEDDED_FALLBACK=false (Retries backend:1099)</text>
-  <text x="1266" y="294" text-anchor="middle" font-size="12" fill="#334155">Auto-Syncs Mode -&gt; Live Acoustic Acquisition on ESP32 Connect</text>
-  <text x="1266" y="314" text-anchor="middle" font-size="12" fill="#334155">Non-blocking 180 ms SwingWorker Telemetry Poll</text>
-  <text x="1266" y="334" text-anchor="middle" font-size="12" fill="#334155">Waveform Canvas, FFT Spectrum, KPI Cards, DB History, 100-200% Zoom</text>
-  <text x="1266" y="356" text-anchor="middle" font-size="11" fill="#047857">Status Badges: ESP32 State | RMI Active | DB: MYSQL CONNECTED</text>
-
-  <rect x="1028" y="394" width="476" height="194" rx="8" fill="#f8fafc" stroke="#10b981" stroke-width="1.5"/>
-  <text x="1266" y="420" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">Virtual Display &amp; Browser Streaming Stack</text>
-  <text x="1266" y="446" text-anchor="middle" font-size="13" fill="#334155">1. Xvfb :99 (1920x1080x24 virtual X11 framebuffer)</text>
-  <text x="1266" y="470" text-anchor="middle" font-size="13" fill="#334155">2. Openbox (Lightweight X11 window manager)</text>
-  <text x="1266" y="494" text-anchor="middle" font-size="13" fill="#334155">3. x11vnc (:99 -&gt; RFB port 5900)</text>
-  <text x="1266" y="518" text-anchor="middle" font-size="13" fill="#334155">4. noVNC + websockify (HTTP/WS :6080 -&gt; localhost:5900)</text>
-  <text x="1266" y="544" text-anchor="middle" font-size="12" fill="#047857">Healthcheck: curl -sf http://127.0.0.1:6080/vnc.html</text>
-  <text x="1266" y="568" text-anchor="middle" font-size="11" fill="#475569">cap_drop: [ALL] | security_opt: no-new-privileges:true</text>
-
-  <!-- Container 3: featureiq-mysql -->
-  <rect x="446" y="654" width="1080" height="224" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
-  <rect x="446" y="654" width="1080" height="36" rx="10" fill="#6d28d9"/>
-  <text x="986" y="677" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">Container: featureiq-mysql (mysql:8.4) + Persistent Named Volume</text>
-
-  <rect x="472" y="704" width="600" height="154" rx="8" fill="#faf5ff" stroke="#8b5cf6" stroke-width="1.5"/>
-  <text x="772" y="728" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">Automatic Schema Initialization &amp; Healthcheck</text>
-  <text x="772" y="752" text-anchor="middle" font-size="12" fill="#334155">Mount: ./database/schema.sql -&gt; /docker-entrypoint-initdb.d/01-schema.sql</text>
-  <text x="772" y="774" text-anchor="middle" font-size="12" fill="#334155">Tables: devices | waveform_sessions | waveform_features | classification_results | anomaly_events</text>
-  <text x="772" y="796" text-anchor="middle" font-size="12" fill="#334155">Database: featureiq | User: featureiq_user (via Compose environment)</text>
-  <text x="772" y="818" text-anchor="middle" font-size="12" fill="#5b21b6">Healthcheck: mysqladmin ping -h 127.0.0.1 --silent</text>
-  <text x="772" y="840" text-anchor="middle" font-size="11" fill="#475569">Startup ordering: featureiq-mysql (healthy) -&gt; featureiq-backend (healthy) -&gt; featureiq-dashboard</text>
-
-  <rect x="1102" y="704" width="400" height="154" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-  <text x="1302" y="734" text-anchor="middle" font-size="15" font-weight="bold" fill="#5b21b6">Persistent Storage Volume</text>
-  <text x="1302" y="762" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">featureiq_mysql_data</text>
-  <text x="1302" y="788" text-anchor="middle" font-size="12" fill="#334155">Mounted at /var/lib/mysql</text>
-  <text x="1302" y="812" text-anchor="middle" font-size="12" fill="#334155">Preserves sessions, features, AI labels,</text>
-  <text x="1302" y="832" text-anchor="middle" font-size="12" fill="#334155">and anomalies across container restarts</text>
-
-  <!-- Cross-boundary Arrows -->
-  <!-- USB Serial -> Backend -->
-  <line x1="354" y1="414" x2="466" y2="288" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
-  <text x="394" y="328" font-size="11" font-weight="bold" fill="#b45309" transform="rotate(-48, 394, 328)">FIQ1 115200</text>
-
-  <!-- Backend <-> Dashboard RMI -->
-  <line x1="944" y1="538" x2="1026" y2="308" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
-  <line x1="1026" y1="322" x2="944" y2="552" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
-  <rect x="936" y="405" width="102" height="22" rx="4" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
-  <text x="987" y="420" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">RMI 1099/1100</text>
-
-  <!-- Backend <-> MySQL JDBC -->
-  <line x1="706" y1="588" x2="706" y2="651" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
-  <rect x="716" y="627" width="84" height="20" rx="4" fill="#eff6ff"/>
-  <text x="758" y="641" text-anchor="middle" font-size="11" font-weight="bold" fill="#5b21b6">JDBC :3306</text>
-
-  <!-- Dashboard noVNC -> Faculty Browser -->
-  <path d="M 1266 588 L 1266 623 L 392 623 L 392 666 L 358 666" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
-  <rect x="855" y="612" width="276" height="20" rx="4" fill="#eff6ff"/>
-  <text x="993" y="626" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#047857">HTTP / WebSocket RFB Stream (Port 6080)</text>
+  <!-- Arrows -->
+  <line x1="374" y1="255" x2="478" y2="295" stroke="#0f766e" stroke-width="2.8" marker-end="url(#arrowGreen)"/>
+  <line x1="374" y1="415" x2="478" y2="320" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrowAmber)"/>
+  <line x1="960" y1="340" x2="1028" y2="340" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+  <line x1="720" y1="550" x2="720" y2="590" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <line x1="374" y1="705" x2="478" y2="705" stroke="#059669" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
 </svg>

@@ -2,6 +2,7 @@ package com.featureiq.model;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Map;
  */
 public class WaveformFeatures implements Serializable {
     @Serial
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 2L;
 
     public static final String[] ML_FEATURE_NAMES = {
             "rms_amplitude",
@@ -26,6 +27,27 @@ public class WaveformFeatures implements Serializable {
             "spectral_bandwidth_hz",
             "band_energy_low_ratio",
             "band_energy_high_ratio"
+    };
+
+    public static final String[] ENHANCED_ML_FEATURE_NAMES = {
+            "rms_amplitude",
+            "peak_amplitude",
+            "std_deviation",
+            "zero_crossing_rate",
+            "crest_factor",
+            "dominant_frequency_hz",
+            "spectral_centroid_hz",
+            "spectral_bandwidth_hz",
+            "band_energy_low_ratio",
+            "band_energy_high_ratio",
+            "subband_1_ratio",
+            "subband_2_ratio",
+            "subband_3_ratio",
+            "subband_4_ratio",
+            "subband_5_ratio",
+            "subband_6_ratio",
+            "spectral_flatness",
+            "spectral_rolloff_hz"
     };
 
     private final String frameId;
@@ -57,6 +79,9 @@ public class WaveformFeatures implements Serializable {
     private final int activeSegmentCount;
     private final double activeSegmentRatio;
     private final List<SignalSegment> segments;
+    private final double[] subBandEnergyRatios;
+    private final double spectralFlatness;
+    private final double spectralRolloffHz;
 
     public WaveformFeatures(
             String frameId,
@@ -85,6 +110,47 @@ public class WaveformFeatures implements Serializable {
             int activeSegmentCount,
             double activeSegmentRatio,
             List<SignalSegment> segments) {
+        this(frameId, sessionId, timestampMillis, sampleRateHz, sampleCount, pipelineType, dataOrigin,
+                mean, rmsAmplitude, peakAmplitude, variance, stdDeviation, zeroCrossingRate, crestFactor,
+                dominantFrequencyHz, dominantMagnitude, spectralCentroidHz, spectralBandwidthHz, spectralEnergy,
+                bandEnergyLowRatio, bandEnergyMidRatio, bandEnergyHighRatio, segmentCount, activeSegmentCount,
+                activeSegmentRatio, segments,
+                new double[]{bandEnergyLowRatio * 0.5, bandEnergyLowRatio * 0.5,
+                        bandEnergyMidRatio * 0.5, bandEnergyMidRatio * 0.5,
+                        bandEnergyHighRatio * 0.5, bandEnergyHighRatio * 0.5},
+                0.0, 0.0);
+    }
+
+    public WaveformFeatures(
+            String frameId,
+            String sessionId,
+            long timestampMillis,
+            double sampleRateHz,
+            int sampleCount,
+            PipelineType pipelineType,
+            DataOrigin dataOrigin,
+            double mean,
+            double rmsAmplitude,
+            double peakAmplitude,
+            double variance,
+            double stdDeviation,
+            double zeroCrossingRate,
+            double crestFactor,
+            double dominantFrequencyHz,
+            double dominantMagnitude,
+            double spectralCentroidHz,
+            double spectralBandwidthHz,
+            double spectralEnergy,
+            double bandEnergyLowRatio,
+            double bandEnergyMidRatio,
+            double bandEnergyHighRatio,
+            int segmentCount,
+            int activeSegmentCount,
+            double activeSegmentRatio,
+            List<SignalSegment> segments,
+            double[] subBandEnergyRatios,
+            double spectralFlatness,
+            double spectralRolloffHz) {
         this.frameId = frameId;
         this.sessionId = sessionId;
         this.timestampMillis = timestampMillis;
@@ -111,6 +177,11 @@ public class WaveformFeatures implements Serializable {
         this.activeSegmentCount = activeSegmentCount;
         this.activeSegmentRatio = activeSegmentRatio;
         this.segments = segments == null ? List.of() : List.copyOf(segments);
+        this.subBandEnergyRatios = subBandEnergyRatios == null
+                ? new double[6]
+                : Arrays.copyOf(subBandEnergyRatios, 6);
+        this.spectralFlatness = spectralFlatness;
+        this.spectralRolloffHz = spectralRolloffHz;
     }
 
     /**
@@ -131,6 +202,32 @@ public class WaveformFeatures implements Serializable {
         };
     }
 
+    /**
+     * Returns the enhanced 18-element research feature vector (6 octave sub-bands + flatness + rolloff).
+     */
+    public double[] toEnhancedFeatureVector() {
+        return new double[]{
+                rmsAmplitude,
+                peakAmplitude,
+                stdDeviation,
+                zeroCrossingRate,
+                crestFactor,
+                dominantFrequencyHz,
+                spectralCentroidHz,
+                spectralBandwidthHz,
+                bandEnergyLowRatio,
+                bandEnergyHighRatio,
+                subBandEnergyRatios[0],
+                subBandEnergyRatios[1],
+                subBandEnergyRatios[2],
+                subBandEnergyRatios[3],
+                subBandEnergyRatios[4],
+                subBandEnergyRatios[5],
+                spectralFlatness,
+                spectralRolloffHz
+        };
+    }
+
     public Map<String, Double> toFeatureMap() {
         Map<String, Double> map = new LinkedHashMap<>();
         map.put("mean", mean);
@@ -148,6 +245,11 @@ public class WaveformFeatures implements Serializable {
         map.put("band_energy_low_ratio", bandEnergyLowRatio);
         map.put("band_energy_mid_ratio", bandEnergyMidRatio);
         map.put("band_energy_high_ratio", bandEnergyHighRatio);
+        map.put("spectral_flatness", spectralFlatness);
+        map.put("spectral_rolloff_hz", spectralRolloffHz);
+        for (int i = 0; i < 6; i++) {
+            map.put("subband_" + (i + 1) + "_ratio", subBandEnergyRatios[i]);
+        }
         map.put("active_segment_ratio", activeSegmentRatio);
         return Collections.unmodifiableMap(map);
     }
@@ -178,4 +280,7 @@ public class WaveformFeatures implements Serializable {
     public int getActiveSegmentCount() { return activeSegmentCount; }
     public double getActiveSegmentRatio() { return activeSegmentRatio; }
     public List<SignalSegment> getSegments() { return segments; }
+    public double[] getSubBandEnergyRatios() { return Arrays.copyOf(subBandEnergyRatios, subBandEnergyRatios.length); }
+    public double getSpectralFlatness() { return spectralFlatness; }
+    public double getSpectralRolloffHz() { return spectralRolloffHz; }
 }

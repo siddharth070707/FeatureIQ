@@ -3,14 +3,8 @@ package com.featureiq.backend;
 import com.fazecast.jSerialComm.SerialPort;
 import com.fazecast.jSerialComm.SerialPortTimeoutException;
 import com.featureiq.model.ClassificationResult;
-import com.featureiq.model.DataOrigin;
-import com.featureiq.model.PipelineType;
 import com.featureiq.model.WaveformSampleFrame;
 import com.featureiq.util.FeatureIQLogger;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -19,10 +13,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -54,6 +48,7 @@ public class Esp32SerialBridge {
     private volatile String lastStatus = "WAITING_FOR_DEVICE";
     private volatile String lastError = "";
     private volatile String connectedPortName = "";
+    private volatile Fiq1ProtocolParser.StatusInfo latestStatusInfo;
 
     public static Path resolveSerialDirectory() {
         String override = System.getenv("FEATUREIQ_SERIAL_DEV_DIR");
@@ -187,13 +182,9 @@ public class Esp32SerialBridge {
                     }
                     continue;
                 }
-                String trimmed = line.trim();
-                if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) {
-                    continue;
-                }
-                JsonObject obj = JsonParser.parseString(trimmed).getAsJsonObject();
-                if (obj.has("proto") && "FIQ1".equals(obj.get("proto").getAsString())) {
-                    return obj.has("deviceId") ? obj.get("deviceId").getAsString() : "ESP32-INMP441-01";
+                Fiq1ProtocolParser.StatusInfo info = Fiq1ProtocolParser.parseHandshakeLine(line);
+                if (info != null) {
+                    return info.deviceId();
                 }
             } catch (SerialPortTimeoutException timeoutEx) {
                 // Continue until deadline
@@ -309,96 +300,19 @@ public class Esp32SerialBridge {
             String sessionId,
             BiConsumer<WaveformSampleFrame, ClassificationResult> onFrameReceived,
             Consumer<String> onStatusUpdate) {
-        try {
-            JsonObject obj = JsonParser.parseString(jsonLine).getAsJsonObject();
-            if (!obj.has("type")) {
-                return;
-            }
-            String type = obj.get("type").getAsString();
-            String deviceId = obj.has("deviceId") ? obj.get("deviceId").getAsString() : "ESP32-INMP441-01";
-
-            switch (type) {
-                case "STATUS" -> {
-                    String status = obj.has("status") ? obj.get("status").getAsString() : "READY";
-                    this.lastStatus = status;
-                    if (running && obj.has("streaming") && !obj.get("streaming").getAsBoolean()) {
-                        sendCommand("{\"cmd\":\"START\"}");
-                    }
-                    if (onStatusUpdate != null) {
-                        onStatusUpdate.accept(deviceId + ": " + status);
-                    }
-                }
-                case "ERROR" -> {
-                    String msg = obj.has("message") ? obj.get("message").getAsString() : "Unknown device error";
-                    this.lastError = msg;
-                    this.lastStatus = "DEVICE_ERROR";
-                    LOG.warning("ESP32 Error [" + deviceId + "]: " + msg);
-                }
-                case "FRAME" -> {
-                    this.lastStatus = "STREAMING";
-                    long seq = obj.has("seq") ? obj.get("seq").getAsLong() : 0L;
-                    double sr = obj.has("sampleRateHz") ? obj.get("sampleRateHz").getAsDouble() : 16000.0;
-                    double[] samples = extractSamplesArray(obj);
-                    String frameId = UUID.randomUUID().toString();
-                    long now = System.currentTimeMillis();
-
-                    WaveformSampleFrame frame = new WaveformSampleFrame(
-                            frameId,
-                            sessionId,
-                            deviceId,
-                            seq,
-                            now,
-                            sr,
-                            samples,
-                            PipelineType.ACOUSTIC,
-                            DataOrigin.LIVE_HARDWARE,
-                            "ESP32_INMP441_" + connectedPortName
-                    );
-
-                    ClassificationResult edgePred = null;
-                    if (obj.has("edgeLabel")) {
-                        String edgeLabel = obj.get("edgeLabel").getAsString();
-                        Double edgeConf = obj.has("edgeConf") && !obj.get("edgeConf").isJsonNull()
-                                ? obj.get("edgeConf").getAsDouble()
-                                : null;
-                        edgePred = new ClassificationResult(
-                                frameId,
-                                sessionId,
-                                PipelineType.ACOUSTIC,
-                                DataOrigin.LIVE_HARDWARE,
-                                edgeLabel,
-                                edgeConf,
-                                "AcousticDecisionTree_ESC50_v1",
-                                "EDGE_AI_ESP32",
-                                Map.of(),
-                                now
-                        );
-                    }
-                    if (onFrameReceived != null) {
-                        onFrameReceived.accept(frame, edgePred);
-                    }
-                }
-                default -> LOG.fine("Ignored unknown FIQ1 packet type: " + type);
-            }
-        } catch (Exception e) {
-            LOG.log(Level.WARNING, "Malformed FIQ1 packet ignored: " + jsonLine, e);
-        }
-    }
-
-    private double[] extractSamplesArray(JsonObject obj) {
-        if (obj.has("samples") && obj.get("samples").isJsonArray()) {
-            JsonArray arr = obj.getAsJsonArray("samples");
-            if (!arr.isEmpty()) {
-                double[] out = new double[arr.size()];
-                int i = 0;
-                for (JsonElement el : arr) {
-                    out[i++] = el.getAsDouble();
-                }
-                return out;
-            }
-        }
-        double rms = obj.has("rms") ? obj.get("rms").getAsDouble() : 0.0;
-        return new double[]{rms, -rms, rms, -rms};
+        Fiq1ProtocolParser.parsePacket(
+                jsonLine,
+                sessionId,
+                "ESP32_INMP441_" + connectedPortName,
+                running,
+                s -> this.lastStatus = s,
+                err -> this.lastError = err,
+                null,
+                info -> this.latestStatusInfo = info,
+                () -> sendCommand("{\"cmd\":\"START\"}"),
+                onFrameReceived,
+                onStatusUpdate
+        );
     }
 
     public synchronized void sendCommand(String jsonCommand) {
@@ -411,8 +325,38 @@ public class Esp32SerialBridge {
             os.write((jsonCommand + "\n").getBytes(StandardCharsets.UTF_8));
             os.flush();
         } catch (Exception e) {
-            LOG.log(Level.WARNING, "Failed sending serial command: " + jsonCommand, e);
+            LOG.log(Level.WARNING,
+                    "Failed sending serial command: " + Fiq1ProtocolParser.redactSensitiveCommand(jsonCommand), e);
         }
+    }
+
+    /**
+     * Transmits an already UTF-8-encoded newline-terminated command byte array and zeros it afterwards.
+     * Never logs credential contents if an I/O error occurs.
+     */
+    public synchronized boolean sendSensitiveCommand(byte[] utf8JsonCommandWithNewline) {
+        if (utf8JsonCommandWithNewline == null || utf8JsonCommandWithNewline.length == 0) {
+            return false;
+        }
+        try {
+            SerialPort sp = this.activePort;
+            if (sp == null || !sp.isOpen()) {
+                return false;
+            }
+            OutputStream os = sp.getOutputStream();
+            os.write(utf8JsonCommandWithNewline);
+            os.flush();
+            return true;
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Failed sending sensitive serial command [REDACTED]: " + e.getMessage());
+            return false;
+        } finally {
+            Arrays.fill(utf8JsonCommandWithNewline, (byte) 0);
+        }
+    }
+
+    public void requestStatusRefresh() {
+        sendCommand("{\"cmd\":\"PING\"}");
     }
 
     public synchronized void disconnect() {
@@ -434,6 +378,7 @@ public class Esp32SerialBridge {
             }
         }
         this.connectedPortName = "";
+        this.latestStatusInfo = null;
         if (!"PORT_OPEN_FAILED".equals(lastStatus)) {
             this.lastStatus = "WAITING_FOR_DEVICE";
         }
@@ -454,5 +399,9 @@ public class Esp32SerialBridge {
 
     public String getLastError() {
         return lastError;
+    }
+
+    public Fiq1ProtocolParser.StatusInfo getLatestStatusInfo() {
+        return latestStatusInfo;
     }
 }

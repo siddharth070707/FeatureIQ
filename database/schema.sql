@@ -115,3 +115,80 @@ CREATE TABLE IF NOT EXISTS anomaly_events (
         FOREIGN KEY (device_id) REFERENCES devices (device_id)
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS baseline_profiles (
+    profile_id VARCHAR(64) NOT NULL,
+    profile_name VARCHAR(128) NOT NULL,
+    pipeline_type ENUM('ACOUSTIC', 'SEISMIC') NOT NULL,
+    source_label VARCHAR(255) NOT NULL,
+    sample_rate_hz DOUBLE NOT NULL,
+    frame_count INT NOT NULL,
+    created_at TIMESTAMP(3) NOT NULL,
+    mean_rms DOUBLE NOT NULL,
+    std_rms DOUBLE NOT NULL,
+    mean_peak DOUBLE NOT NULL,
+    mean_dom_freq_hz DOUBLE NOT NULL,
+    mean_centroid_hz DOUBLE NOT NULL,
+    low_band_ratio DOUBLE NOT NULL,
+    mid_band_ratio DOUBLE NOT NULL,
+    high_band_ratio DOUBLE NOT NULL,
+    stability_score DOUBLE NOT NULL,
+    dominant_label VARCHAR(64) NOT NULL,
+    notes VARCHAR(512) NOT NULL,
+    PRIMARY KEY (profile_id),
+    INDEX idx_baseline_created (created_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS anomaly_episodes (
+    episode_id VARCHAR(64) NOT NULL,
+    session_id VARCHAR(64) NOT NULL,
+    device_id VARCHAR(64) NOT NULL,
+    pipeline_type ENUM('ACOUSTIC', 'SEISMIC') NOT NULL,
+    data_origin ENUM('LIVE_HARDWARE', 'RECORDED_DATASET', 'SYNTHETIC_TEST', 'REPLAY_SIMULATED') NOT NULL,
+    severity ENUM('LOW', 'MEDIUM', 'HIGH', 'CRITICAL') NOT NULL,
+    anomaly_type VARCHAR(64) NOT NULL,
+    frame_count INT NOT NULL,
+    first_seen_at TIMESTAMP(3) NOT NULL,
+    last_seen_at TIMESTAMP(3) NOT NULL,
+    peak_score DOUBLE NOT NULL,
+    peak_metric_value DOUBLE NOT NULL,
+    threshold_value DOUBLE NOT NULL,
+    explanation VARCHAR(512) NOT NULL,
+    PRIMARY KEY (episode_id),
+    INDEX idx_episode_session_last (session_id, last_seen_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS analysis_reports (
+    report_id VARCHAR(64) NOT NULL,
+    session_id VARCHAR(64) NOT NULL,
+    generated_at TIMESTAMP(3) NOT NULL,
+    generation_mode VARCHAR(32) NOT NULL,
+    window_seconds INT NOT NULL,
+    pipeline_type ENUM('ACOUSTIC', 'SEISMIC') NOT NULL,
+    data_origin ENUM('LIVE_HARDWARE', 'RECORDED_DATASET', 'SYNTHETIC_TEST', 'REPLAY_SIMULATED') NOT NULL,
+    source_name VARCHAR(255) NOT NULL,
+    dominant_label VARCHAR(64) NOT NULL,
+    stability_score DOUBLE NOT NULL,
+    mean_rms DOUBLE NOT NULL,
+    max_peak DOUBLE NOT NULL,
+    mean_dom_freq_hz DOUBLE NOT NULL,
+    anomaly_count INT NOT NULL,
+    baseline_profile_name VARCHAR(128) NULL,
+    report_json MEDIUMTEXT NOT NULL,
+    PRIMARY KEY (report_id),
+    INDEX idx_reports_generated (generated_at),
+    INDEX idx_reports_session (session_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS frame_research_metrics (
+    frame_id VARCHAR(64) NOT NULL,
+    session_id VARCHAR(64) NOT NULL,
+    spectral_flatness DOUBLE NOT NULL,
+    spectral_rolloff_hz DOUBLE NOT NULL,
+    subband_ratios_json VARCHAR(256) NOT NULL,
+    explanation_summary VARCHAR(512) NOT NULL,
+    top_contributions_json VARCHAR(512) NOT NULL,
+    captured_at TIMESTAMP(3) NOT NULL,
+    PRIMARY KEY (frame_id),
+    INDEX idx_research_session_time (session_id, captured_at)
+) ENGINE=InnoDB;

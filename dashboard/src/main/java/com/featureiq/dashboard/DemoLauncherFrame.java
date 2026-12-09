@@ -148,19 +148,21 @@ public class DemoLauncherFrame extends JFrame {
         headerPanel.add(rightHeader, BorderLayout.EAST);
         rootWrap.add(headerPanel, BorderLayout.NORTH);
 
-        buttonsPanel = new JPanel(new GridLayout(10, 1, 8, 8));
+        buttonsPanel = new JPanel(new GridLayout(12, 1, 8, 6));
         buttonsPanel.setBackground(Theme.BG_CARD);
 
         addDemoButton("1.  Launch FeatureIQ Dashboard", ACCENT_GREEN_BRIGHT, this::option1LaunchDashboard);
-        addDemoButton("2.  Open Java Backend Source Code in Antigravity", ACCENT_TEAL_BRIGHT, this::option2OpenBackendInAntigravity);
-        addDemoButton("3.  Open Circular Buffer, PriorityQueue & HashMap", ACCENT_BLUE_BRIGHT, this::option3OpenDataStructures);
-        addDemoButton("4.  Open Java RMI Server & Client Source Code", ACCENT_BLUE_BRIGHT, this::option4OpenRmiCode);
-        addDemoButton("5.  Open MySQL Database Tables & Schema", ACCENT_PURPLE_BRIGHT, this::option5OpenMySqlTablesAndSchema);
-        addDemoButton("6.  Open Java JDBC Implementation", ACCENT_BLUE_BRIGHT, this::option6OpenJdbc);
-        addDemoButton("7.  Open ESP32 Firmware (I2S + Edge AI)", ACCENT_AMBER_BRIGHT, this::option7OpenFirmware);
+        addDemoButton("2.  DSP, Analysis, Interpreter & Reports Code", ACCENT_TEAL_BRIGHT, this::option2OpenBackendInAntigravity);
+        addDemoButton("3.  Circular Buffer, PriorityQueue, HashMap & Wi-Fi", ACCENT_BLUE_BRIGHT, this::option3OpenDataStructures);
+        addDemoButton("4.  Java RMI Server & Dashboard Client Code", ACCENT_BLUE_BRIGHT, this::option4OpenRmiCode);
+        addDemoButton("5.  MySQL Tables, Records & Saved Reports", ACCENT_PURPLE_BRIGHT, this::option5OpenMySqlTablesAndSchema);
+        addDemoButton("6.  Java JDBC & Non-Destructive Migrations", ACCENT_BLUE_BRIGHT, this::option6OpenJdbc);
+        addDemoButton("7.  ESP32 Firmware (Wi-Fi/USB) & Edge AI Model", ACCENT_AMBER_BRIGHT, this::option7OpenFirmware);
         addDemoButton("8.  Run Automated Tests (scripts/test.sh)", ACCENT_GREEN_BRIGHT, this::option8RunAutomatedTests);
-        addDemoButton("9.  Open Project Documentation & Viva Guide", HIGH_CONTRAST_TEXT, this::option9OpenDocs);
-        addDemoButton("10. Open Captured Project Screenshots", ACCENT_TEAL_BRIGHT, this::option10OpenScreenshots);
+        addDemoButton("9.  Docker Status, Compose & Networking Docs", ACCENT_BLUE_BRIGHT, this::option9DockerStatus);
+        addDemoButton("10. Architecture, Circuit, RMI & ER Diagrams", ACCENT_PURPLE_BRIGHT, this::option10OpenDiagrams);
+        addDemoButton("11. Documentation, Project Report & Viva Guide", HIGH_CONTRAST_TEXT, this::option11OpenDocs);
+        addDemoButton("12. Genuine Dashboard Screenshots", ACCENT_TEAL_BRIGHT, this::option12OpenScreenshots);
 
         buttonsScroll = new JScrollPane(buttonsPanel);
         buttonsScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
@@ -175,8 +177,8 @@ public class DemoLauncherFrame extends JFrame {
         outputArea.setSelectedTextColor(HIGH_CONTRAST_TEXT);
         outputArea.setText("Welcome to the FeatureIQ Faculty Demonstration Launcher.\n"
                 + "Project Root: " + projectRoot + "\n\n"
-                + "Select any option (1–10) on the left to launch the dashboard, inspect source files,\n"
-                + "query live MySQL tables, run automated verification tests, or open screenshots/docs.\n");
+                + "Select any option (1–12) on the left to launch the dashboard, inspect DSP/Edge AI/Wi-Fi code,\n"
+                + "query live MySQL tables & analysis reports, check Docker status, run tests, or view diagrams.\n");
 
         JScrollPane consoleScroll = new JScrollPane(outputArea);
         consoleScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
@@ -264,7 +266,7 @@ public class DemoLauncherFrame extends JFrame {
         HiDpiSupport.styleActionButton(zoomOutButton, HIGH_CONTRAST_TEXT, 16, 6, 12);
         HiDpiSupport.styleActionButton(zoomInButton, HIGH_CONTRAST_TEXT, 16, 6, 12);
 
-        buttonsPanel.setLayout(new GridLayout(10, 1, Theme.scaled(8), Theme.scaled(8)));
+        buttonsPanel.setLayout(new GridLayout(12, 1, Theme.scaled(8), Theme.scaled(6)));
         buttonsPanel.setBorder(BorderFactory.createEmptyBorder(padCard, padCard, padCard, padCard));
 
         int btnBorderThickness = Math.max(1, Theme.scaled(1));
@@ -358,20 +360,24 @@ public class DemoLauncherFrame extends JFrame {
         List<String> files = List.of(
                 "java-core/src/main/java/com/featureiq/dsp/FastFourierTransform.java",
                 "java-core/src/main/java/com/featureiq/dsp/WaveformProcessor.java",
-                "java-core/src/main/java/com/featureiq/dsp/WaveformClassifier.java",
-                "java-core/src/main/java/com/featureiq/dsp/AnomalyDetector.java",
-                "java-core/src/main/java/com/featureiq/rmi/FeatureIQServiceImpl.java"
+                "java-core/src/main/java/com/featureiq/dsp/WaveformWindowAnalyzer.java",
+                "java-core/src/main/java/com/featureiq/dsp/IntelligentInterpreter.java",
+                "java-core/src/main/java/com/featureiq/dsp/AnomalyEpisodeAggregator.java",
+                "java-core/src/main/java/com/featureiq/dsp/BaselineManager.java",
+                "java-core/src/main/java/com/featureiq/dsp/ReportGenerator.java",
+                "java-core/src/main/java/com/featureiq/dsp/WaveformClassifier.java"
         );
-        openInAntigravityOrEditor("Java Backend Source Code", files, true);
+        openInAntigravityOrEditor("DSP, Intelligent Analysis & Reports", files, true);
     }
 
     private void option3OpenDataStructures() {
-        openInAntigravityOrEditor("Core Data Structures (Circular Buffer, PriorityQueue, HashMap)", List.of(
+        openInAntigravityOrEditor("Core Data Structures & Wi-Fi/Serial Bridge", List.of(
                 "java-core/src/main/java/com/featureiq/backend/CircularWaveformBuffer.java",
                 "java-core/src/main/java/com/featureiq/backend/AnomalyPriorityQueue.java",
                 "java-core/src/main/java/com/featureiq/backend/ClassificationFeatureLookup.java",
                 "java-core/src/main/java/com/featureiq/backend/WaveformHistoryStore.java",
-                "java-core/src/main/java/com/featureiq/backend/FrameProcessingQueue.java"
+                "java-core/src/main/java/com/featureiq/backend/FrameProcessingQueue.java",
+                "java-core/src/main/java/com/featureiq/backend/Esp32WifiBridge.java"
         ), false);
     }
 
@@ -402,9 +408,12 @@ public class DemoLauncherFrame extends JFrame {
                             + "UNION ALL SELECT 'waveform_sessions', COUNT(*) FROM waveform_sessions "
                             + "UNION ALL SELECT 'waveform_features', COUNT(*) FROM waveform_features "
                             + "UNION ALL SELECT 'classification_results', COUNT(*) FROM classification_results "
-                            + "UNION ALL SELECT 'anomaly_events', COUNT(*) FROM anomaly_events; "
+                            + "UNION ALL SELECT 'anomaly_events', COUNT(*) FROM anomaly_events "
+                            + "UNION ALL SELECT 'anomaly_episodes', COUNT(*) FROM anomaly_episodes "
+                            + "UNION ALL SELECT 'baseline_profiles', COUNT(*) FROM baseline_profiles "
+                            + "UNION ALL SELECT 'analysis_reports', COUNT(*) FROM analysis_reports; "
                             + "SELECT session_id, pipeline_type, data_origin, sample_rate_hz, source_name FROM waveform_sessions ORDER BY started_at DESC LIMIT 8; "
-                            + "SELECT severity, anomaly_type, ROUND(metric_value,4) AS metric, ROUND(threshold_value,4) AS thresh FROM anomaly_events ORDER BY detected_at DESC LIMIT 8;"
+                            + "SELECT report_id, generation_mode, window_seconds, pipeline_type, LEFT(source_name, 28) AS src FROM analysis_reports ORDER BY generated_at DESC LIMIT 6;"
                             + "\"";
                     sb.append(runShellCommand(cmd));
                 } else {
@@ -439,16 +448,18 @@ public class DemoLauncherFrame extends JFrame {
     }
 
     private void option7OpenFirmware() {
-        openInAntigravityOrEditor("ESP32-WROOM-32 + INMP441 Firmware", List.of(
+        openInAntigravityOrEditor("ESP32 Firmware (Wi-Fi/USB) & Edge AI Model", List.of(
                 "firmware/FeatureIQ_ESP32/FeatureIQ_ESP32.ino",
+                "firmware/FeatureIQ_ESP32/wifi_secrets.h.template",
                 "firmware/FeatureIQ_ESP32/feature_extractor.h",
-                "firmware/FeatureIQ_ESP32/edge_ai_model.h"
+                "firmware/FeatureIQ_ESP32/edge_ai_model.h",
+                "edge-ai/MODEL_CARD.md"
         ), false);
     }
 
     private void option8RunAutomatedTests() {
         statusLabel.setText("Running Automated Tests...");
-        outputArea.setText("Executing ./scripts/test.sh (Maven 14 tests + Edge AI parity + C++ DSP + ESP32 compile)...\n\n");
+        outputArea.setText("Executing ./scripts/test.sh (Maven unit/integration tests + Edge AI parity + C++ DSP + ESP32 compile)...\n\n");
         new SwingWorker<Integer, String>() {
             @Override
             protected Integer doInBackground() throws Exception {
@@ -486,19 +497,69 @@ public class DemoLauncherFrame extends JFrame {
         }.execute();
     }
 
-    private void option9OpenDocs() {
+    private void option9DockerStatus() {
+        statusLabel.setText("Checking Docker Stack...");
+        openFilesInDesktop(List.of("docker-compose.yml", "docs/DOCKER_DEPLOYMENT.md"));
+        new SwingWorker<String, Void>() {
+            @Override
+            protected String doInBackground() throws Exception {
+                StringBuilder sb = new StringBuilder("=== FEATUREIQ DOCKER COMPOSE STATUS ===\n\n");
+                sb.append(runShellCommand("docker compose ps -a 2>&1 || true"));
+                sb.append("\n=== docker-compose.yml ===\n\n");
+                sb.append(Files.readString(projectRoot.resolve("docker-compose.yml")));
+                return sb.toString();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    outputArea.setText(get());
+                    outputArea.setCaretPosition(0);
+                    statusLabel.setText("Docker Status Loaded");
+                } catch (Exception e) {
+                    outputArea.setText("Docker inspect error: " + e.getMessage());
+                    statusLabel.setText("Docker Error");
+                }
+            }
+        }.execute();
+    }
+
+    private void option10OpenDiagrams() {
+        List<String> diagrams = List.of(
+                "docs/submission_assets/07_circuit_esp32_inmp441.png",
+                "docs/submission_assets/08_system_architecture.png",
+                "docs/submission_assets/09_java_rmi_interaction.png",
+                "docs/submission_assets/10_database_er_diagram.png",
+                "docs/submission_assets/11_docker_plug_and_play_architecture.png"
+        );
+        openFilesInDesktop(diagrams);
+        StringBuilder sb = new StringBuilder("=== ARCHITECTURE, CIRCUIT, RMI, ER & DOCKER DIAGRAMS ===\n\n");
+        for (String d : diagrams) {
+            Path p = projectRoot.resolve(d);
+            sb.append(Files.exists(p) ? "[OPENED] " : "[PENDING] ").append(p).append("\n");
+        }
+        outputArea.setText(sb.toString());
+        statusLabel.setText("Opened Diagrams");
+    }
+
+    private void option11OpenDocs() {
         openInAntigravityOrEditor("Project Documentation & Viva Guide", List.of(
                 "docs/VIVA_GUIDE.md",
                 "docs/REQUIREMENTS_CHECKLIST.md",
                 "docs/PROJECT_REPORT.md",
+                "docs/DOCKER_DEPLOYMENT.md",
                 "README.md",
                 "edge-ai/MODEL_CARD.md"
         ), false);
     }
 
-    private void option10OpenScreenshots() {
+    private void option12OpenScreenshots() {
         List<String> shots = List.of(
                 "docs/screenshots/dashboard_acoustic_replay.png",
+                "docs/screenshots/dashboard_analysis_interpretation.png",
+                "docs/screenshots/dashboard_anomalies_tab.png",
+                "docs/screenshots/dashboard_baselines_tab.png",
+                "docs/screenshots/dashboard_reports_tab.png",
                 "docs/screenshots/dashboard_mysql_history_tab.png",
                 "docs/screenshots/dashboard_seismic_analysis.png",
                 "docs/screenshots/dashboard_zoom_200.png"
@@ -507,7 +568,7 @@ public class DemoLauncherFrame extends JFrame {
         StringBuilder sb = new StringBuilder("=== CAPTURED PROJECT SCREENSHOTS ===\n\n");
         for (String s : shots) {
             Path p = projectRoot.resolve(s);
-            sb.append(Files.exists(p) ? "[OPENED] " : "[MISSING] ").append(p).append("\n");
+            sb.append(Files.exists(p) ? "[OPENED] " : "[PENDING] ").append(p).append("\n");
         }
         outputArea.setText(sb.toString());
         statusLabel.setText("Opened Screenshots");

@@ -1,0 +1,46 @@
+====================================================================
+FeatureIQ Waveform & Edge AI Analysis Report
+====================================================================
+Report ID       : RPT-10721018
+Generated At    : 2026-12-08 23:35:56 IST
+Mode / Origin   : ON_DEMAND | ACOUSTIC | RECORDED_DATASET
+Session / Src   :  |
+Analysis Window : 30 seconds
+
+--- SIGNAL & CLASSIFICATION SUMMARY ---
+Frames Analyzed : 60
+RMS Amplitude   : mean=0.0090, min=0.0047, max=0.0136, std=0.0022
+Peak Amplitude  : mean=0.0239, max=0.0335
+Dominant Freq   : mean=274.5 Hz (std 297.8 Hz), Centroid=1693.7 Hz
+Band Ratios     : Low=65.4%, Mid=31.2%, High=3.5% | Flatness=0.444 | Rolloff85=726 Hz
+Stability Score : 58.3 / 100.0
+Dominant Class  : MACHINERY_HUM (mean conf 95.5%) | Counts: {MACHINERY_HUM=57, IMPULSIVE_EVENT=3}
+XAI Drivers     : subband_1_ratio (+0.313), spectral_flatness (+0.123), rms_amplitude (+0.101)
+
+--- BASELINE COMPARISON ---
+SIGNIFICANT_SHIFT vs 'MIMII_Fan_Normal_id04' (30s window): RMS +33.4% (0.0090 vs 0.0068), Peak +16.2%, DomFreq -52.0% (274.5 vs 571.3 Hz), Centroid -14.4%, Stability -20.3 pts.
+
+--- AGGREGATED ANOMALY EPISODES (1) ---
+ * [HIGH] 2026-12-08 23:35:56 IST - SPECTRAL_SUBBAND_DRIFT persisted across 32 frame(s) (1.02s): peak metric 4.5477 exceeded threshold 2.7500 (score 4.55).
+
+--- FINDINGS ---
+ - Window Metrics (30s, 60 frames, Origin=RECORDED_DATASET): Mean RMS=0.0090 (range 0.0047–0.0136), Max Peak=0.0335.
+ - Spectral Profile: Mean Dominant Freq=274.5 Hz (std 297.8 Hz), Centroid=1693.7 Hz, Flatness=0.444, Rolloff85=726.0 Hz, Bands Low=65.4% / Mid=31.2% / High=3.5%.
+ - Explainable AI Drivers (Saabas Tree Path Attribution): subband_1_ratio (+0.313), spectral_flatness (+0.123), rms_amplitude (+0.101).
+ - Classification & Stability: Dominant class 'MACHINERY_HUM' (mean confidence 95.5%), Signal Stability Score=58.3/100, Label distribution={MACHINERY_HUM=57, IMPULSIVE_EVENT=3}.
+ - Anomaly Episodes: 1 aggregated episode(s) observed.
+ - Baseline Comparison vs 'MIMII_Fan_Normal_id04': Shift=SIGNIFICANT_SHIFT (RMS +33.4%, Peak +16.2%, DomFreq -52.0%, Centroid -14.4%, Stability -20.3 pts).
+
+--- CONCLUSIONS ---
+ - Over the 30s window (60 frames) from offline recorded ESC-50 acoustic dataset, Edge AI/ML predominantly classified 'MACHINERY_HUM' (mean confidence 95.5%). Mean RMS amplitude is 0.0090 (max peak 0.0335, low-amplitude / quiet signal energy), dominant frequency averages 274.5 Hz, spectral flatness=0.444, rolloff=726 Hz, energy centers in low frequencies (<500 Hz acoustic / <5 Hz seismic) (low 65% / mid 31% / high 3%), with MODERATE stability (score 58.3/100). Explainable AI top drivers: subband_1_ratio (+0.313), spectral_flatness (+0.123), rms_amplitude (+0.101).
+ - 1 aggregated anomaly episode(s) occurred in the recent stream, indicating measurable shifts relative to the rolling 30-frame baseline (not a confirmed mechanical fault without physical inspection).
+ - Observed measurements show a SIGNIFICANT_SHIFT deviation compared to baseline 'MIMII_Fan_Normal_id04'.
+ - Most prominent anomaly episode: SPECTRAL_SUBBAND_DRIFT (HIGH, 32 frames, peak score 4.55).
+
+--- RECOMMENDATIONS ---
+ - Comparison dataset replay active; connect the ESP32 via Wi-Fi (or USB fallback) to evaluate live ambient/equipment signals.
+ - Verify sensor mounting position, ambient interference, and operating load before concluding equipment drift from baseline 'MIMII_Fan_Normal_id04'.
+ - Review HIGH/CRITICAL aggregated anomaly timestamps against external logs or physical environment events.
+
+--- SCIENTIFIC SCOPE & LIMITATIONS ---
+Scientific Note: Amplitudes reflect normalized I2S/dataset waveform units (not calibrated dB SPL). Model confidence reflects decision-tree leaf proportions; anomalies and baseline deviations indicate signal changes and not verified mechanical faults. Live acoustic ESP32 data and recorded acoustic/seismic datasets are tracked separately via DataOrigin.

@@ -5,7 +5,6 @@ WORKDIR /build
 COPY pom.xml .
 COPY java-core/pom.xml java-core/pom.xml
 COPY dashboard/pom.xml dashboard/pom.xml
-COPY demo-center/pom.xml demo-center/pom.xml
 
 COPY java-core/src java-core/src
 COPY dashboard/src dashboard/src

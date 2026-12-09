@@ -83,6 +83,90 @@
       }
     }
   },
+  "acoustic_enhanced": {
+    "pipeline": "ACOUSTIC",
+    "model_name": "AcousticEnhancedTree_ESC50_v2",
+    "train_frames": 7151,
+    "test_frames": 4630,
+    "tree_depth": 6,
+    "num_leaves": 53,
+    "labels": [
+      "AMBIENT_NOISE",
+      "IMPULSIVE_EVENT",
+      "MACHINERY_HUM",
+      "TONAL_ALARM"
+    ],
+    "accuracy": 0.7071274298056156,
+    "clip_level_majority_accuracy": 0.75,
+    "weighted_precision": 0.7142390799723346,
+    "weighted_recall": 0.7071274298056156,
+    "weighted_f1": 0.7086105566511198,
+    "confusion_matrix": [
+      [
+        868,
+        88,
+        292,
+        0
+      ],
+      [
+        176,
+        717,
+        101,
+        8
+      ],
+      [
+        384,
+        110,
+        602,
+        41
+      ],
+      [
+        3,
+        152,
+        1,
+        1087
+      ]
+    ],
+    "classification_report": {
+      "AMBIENT_NOISE": {
+        "precision": 0.6065688329839273,
+        "recall": 0.6955128205128205,
+        "f1-score": 0.6480029861888764,
+        "support": 1248.0
+      },
+      "IMPULSIVE_EVENT": {
+        "precision": 0.6719775070290535,
+        "recall": 0.7155688622754491,
+        "f1-score": 0.6930884485258579,
+        "support": 1002.0
+      },
+      "MACHINERY_HUM": {
+        "precision": 0.6044176706827309,
+        "recall": 0.5294635004397538,
+        "f1-score": 0.5644631973745898,
+        "support": 1137.0
+      },
+      "TONAL_ALARM": {
+        "precision": 0.9568661971830986,
+        "recall": 0.8744971842316975,
+        "f1-score": 0.9138293400588483,
+        "support": 1243.0
+      },
+      "accuracy": 0.7071274298056156,
+      "macro avg": {
+        "precision": 0.7099575519697026,
+        "recall": 0.7037605918649303,
+        "f1-score": 0.7048459930370432,
+        "support": 4630.0
+      },
+      "weighted avg": {
+        "precision": 0.7142390799723346,
+        "recall": 0.7071274298056156,
+        "f1-score": 0.7086105566511198,
+        "support": 4630.0
+      }
+    }
+  },
   "seismic": {
     "pipeline": "SEISMIC",
     "model_name": "SeismicDecisionTree_EarthScope_v1",

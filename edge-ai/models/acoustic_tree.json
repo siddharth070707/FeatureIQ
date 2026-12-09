@@ -26,35 +26,78 @@
     "feature_index": 8,
     "feature_name": "band_energy_low_ratio",
     "threshold": 0.4787866473197937,
+    "samples": 7151,
+    "probabilities": {
+      "AMBIENT_NOISE": 0.24999999999999303,
+      "IMPULSIVE_EVENT": 0.2500000000000067,
+      "MACHINERY_HUM": 0.24999999999999273,
+      "TONAL_ALARM": 0.25000000000000755
+    },
     "left": {
       "leaf": false,
       "feature_index": 9,
       "feature_name": "band_energy_high_ratio",
       "threshold": 0.08423656970262527,
+      "samples": 4825,
+      "probabilities": {
+        "AMBIENT_NOISE": 0.3013005935355624,
+        "IMPULSIVE_EVENT": 0.36439391923359454,
+        "MACHINERY_HUM": 0.038679219960332085,
+        "TONAL_ALARM": 0.29562626727051095
+      },
       "left": {
         "leaf": false,
         "feature_index": 4,
         "feature_name": "crest_factor",
         "threshold": 3.2482078075408936,
+        "samples": 1480,
+        "probabilities": {
+          "AMBIENT_NOISE": 0.009085441066780038,
+          "IMPULSIVE_EVENT": 0.14874258885203745,
+          "MACHINERY_HUM": 0.0033764682119058675,
+          "TONAL_ALARM": 0.8387955018692766
+        },
         "left": {
           "leaf": false,
           "feature_index": 9,
           "feature_name": "band_energy_high_ratio",
           "threshold": 0.052009282633662224,
+          "samples": 1316,
+          "probabilities": {
+            "AMBIENT_NOISE": 0.005886473280238147,
+            "IMPULSIVE_EVENT": 0.05815466364915613,
+            "MACHINERY_HUM": 0.002297000690787759,
+            "TONAL_ALARM": 0.933661862379818
+          },
           "left": {
             "leaf": false,
             "feature_index": 2,
             "feature_name": "std_deviation",
             "threshold": 0.10199805721640587,
+            "samples": 1134,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.005140431889088874,
+              "IMPULSIVE_EVENT": 0.021281015975094107,
+              "MACHINERY_HUM": 0.0017830069476328279,
+              "TONAL_ALARM": 0.9717955451881841
+            },
             "left": {
               "leaf": false,
               "feature_index": 6,
               "feature_name": "spectral_centroid_hz",
               "threshold": 1286.1157836914062,
+              "samples": 146,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.03295436599978534,
+                "IMPULSIVE_EVENT": 0.13394816848356658,
+                "MACHINERY_HUM": 0.013716636609582692,
+                "TONAL_ALARM": 0.8193808289070654
+              },
               "left": {
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 0.9638958954352022,
+                "samples": 118,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.008229393094368254,
                   "IMPULSIVE_EVENT": 0.027874711470429508,
@@ -66,6 +109,7 @@
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.5606239186159225,
+                "samples": 28,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.13240946681840443,
                   "IMPULSIVE_EVENT": 0.5606239186159225,
@@ -79,10 +123,18 @@
               "feature_index": 9,
               "feature_name": "band_energy_high_ratio",
               "threshold": 0.04106510430574417,
+              "samples": 988,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.0009847442093799987,
+                "IMPULSIVE_EVENT": 0.0044473851868742035,
+                "MACHINERY_HUM": 0.0,
+                "TONAL_ALARM": 0.9945678706037459
+              },
               "left": {
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 0.9977002897863851,
+                "samples": 901,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0010801471768196952,
                   "IMPULSIVE_EVENT": 0.001219563036795217,
@@ -94,6 +146,7 @@
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 0.9622352112092194,
+                "samples": 87,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.037764788790780594,
@@ -108,15 +161,30 @@
             "feature_index": 4,
             "feature_name": "crest_factor",
             "threshold": 2.886866569519043,
+            "samples": 182,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.010425846577513673,
+              "IMPULSIVE_EVENT": 0.2825165470654612,
+              "MACHINERY_HUM": 0.005424453805754752,
+              "TONAL_ALARM": 0.7016331525512703
+            },
             "left": {
               "leaf": false,
               "feature_index": 3,
               "feature_name": "zero_crossing_rate",
               "threshold": 0.19373776763677597,
+              "samples": 118,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.0,
+                "IMPULSIVE_EVENT": 0.14703330845118742,
+                "MACHINERY_HUM": 0.0,
+                "TONAL_ALARM": 0.8529666915488126
+              },
               "left": {
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 0.9065992276408871,
+                "samples": 105,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.09340077235911289,
@@ -128,6 +196,7 @@
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.5618007224033126,
+                "samples": 13,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.5618007224033126,
@@ -141,10 +210,18 @@
               "feature_index": 1,
               "feature_name": "peak_amplitude",
               "threshold": 0.3340606689453125,
+              "samples": 64,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.028999509259628558,
+                "IMPULSIVE_EVENT": 0.5238801576262934,
+                "MACHINERY_HUM": 0.015088127107844544,
+                "TONAL_ALARM": 0.4320322060062334
+              },
               "left": {
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.7834520751492258,
+                "samples": 30,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.03016916435798533,
                   "IMPULSIVE_EVENT": 0.7834520751492258,
@@ -156,6 +233,7 @@
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 0.6883986512120168,
+                "samples": 34,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.02791716396252438,
                   "IMPULSIVE_EVENT": 0.2836841848254589,
@@ -171,10 +249,18 @@
           "feature_index": 6,
           "feature_name": "spectral_centroid_hz",
           "threshold": 1280.0459594726562,
+          "samples": 164,
+          "probabilities": {
+            "AMBIENT_NOISE": 0.032989002128473256,
+            "IMPULSIVE_EVENT": 0.825640309000679,
+            "MACHINERY_HUM": 0.011442544373633859,
+            "TONAL_ALARM": 0.12992814449721402
+          },
           "left": {
             "leaf": true,
             "class": "TONAL_ALARM",
             "confidence": 0.7740014884644008,
+            "samples": 13,
             "probabilities": {
               "AMBIENT_NOISE": 0.2259985115355991,
               "IMPULSIVE_EVENT": 0.0,
@@ -187,15 +273,30 @@
             "feature_index": 8,
             "feature_name": "band_energy_low_ratio",
             "threshold": 0.17587321996688843,
+            "samples": 151,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.017793132841002986,
+              "IMPULSIVE_EVENT": 0.8906439570208198,
+              "MACHINERY_HUM": 0.012343429563964272,
+              "TONAL_ALARM": 0.07921948057421305
+            },
             "left": {
               "leaf": false,
               "feature_index": 0,
               "feature_name": "rms_amplitude",
               "threshold": 0.19338364154100418,
+              "samples": 125,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.007112461029953953,
+                "IMPULSIVE_EVENT": 0.9636569636724087,
+                "MACHINERY_HUM": 0.0,
+                "TONAL_ALARM": 0.02923057529763732
+              },
               "left": {
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.9840803043288884,
+                "samples": 113,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.007852107610385862,
                   "IMPULSIVE_EVENT": 0.9840803043288884,
@@ -207,6 +308,7 @@
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.7672655811341944,
+                "samples": 12,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.7672655811341944,
@@ -220,10 +322,18 @@
               "feature_index": 4,
               "feature_name": "crest_factor",
               "threshold": 3.5570698976516724,
+              "samples": 26,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.07141310858237158,
+                "IMPULSIVE_EVENT": 0.5240981334320252,
+                "MACHINERY_HUM": 0.07431091676831551,
+                "TONAL_ALARM": 0.33017784121728766
+              },
               "left": {
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 0.635719161586451,
+                "samples": 14,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.13749766291672766,
                   "IMPULSIVE_EVENT": 0.15524464715326552,
@@ -235,6 +345,7 @@
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.9226931505571875,
+                "samples": 12,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.9226931505571875,
@@ -251,25 +362,54 @@
         "feature_index": 7,
         "feature_name": "spectral_bandwidth_hz",
         "threshold": 1845.2489624023438,
+        "samples": 3345,
+        "probabilities": {
+          "AMBIENT_NOISE": 0.4283662676334636,
+          "IMPULSIVE_EVENT": 0.4581668856028452,
+          "MACHINERY_HUM": 0.054030128051601796,
+          "TONAL_ALARM": 0.05943671871208946
+        },
         "left": {
           "leaf": false,
           "feature_index": 3,
           "feature_name": "zero_crossing_rate",
           "threshold": 0.29060664772987366,
+          "samples": 1320,
+          "probabilities": {
+            "AMBIENT_NOISE": 0.0624511387365409,
+            "IMPULSIVE_EVENT": 0.7872524040764104,
+            "MACHINERY_HUM": 0.008569488425056985,
+            "TONAL_ALARM": 0.1417269687619917
+          },
           "left": {
             "leaf": false,
             "feature_index": 8,
             "feature_name": "band_energy_low_ratio",
             "threshold": 0.2000984251499176,
+            "samples": 1205,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.008972012253380039,
+              "IMPULSIVE_EVENT": 0.8272866304564103,
+              "MACHINERY_HUM": 0.009336079454323201,
+              "TONAL_ALARM": 0.1544052778358865
+            },
             "left": {
               "leaf": false,
               "feature_index": 8,
               "feature_name": "band_energy_low_ratio",
               "threshold": 0.003208621288649738,
+              "samples": 1107,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.0056710296921365115,
+                "IMPULSIVE_EVENT": 0.8744663286229134,
+                "MACHINERY_HUM": 0.0,
+                "TONAL_ALARM": 0.11986264168495014
+              },
               "left": {
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 0.8553853480434955,
+                "samples": 45,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.1446146519565045,
@@ -281,6 +421,7 @@
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.9032576506585184,
+                "samples": 1062,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.005894741505590919,
                   "IMPULSIVE_EVENT": 0.9032576506585184,
@@ -294,10 +435,18 @@
               "feature_index": 6,
               "feature_name": "spectral_centroid_hz",
               "threshold": 1925.1944580078125,
+              "samples": 98,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.04847363295881542,
+                "IMPULSIVE_EVENT": 0.2627048711186561,
+                "MACHINERY_HUM": 0.12105744199964757,
+                "TONAL_ALARM": 0.567764053922881
+              },
               "left": {
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 0.775950511506606,
+                "samples": 70,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.12402954990372059,
@@ -309,6 +458,7 @@
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.5957586644313324,
+                "samples": 28,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.16489180449171154,
                   "IMPULSIVE_EVENT": 0.5957586644313324,
@@ -323,15 +473,30 @@
             "feature_index": 8,
             "feature_name": "band_energy_low_ratio",
             "threshold": 0.022289407439529896,
+            "samples": 115,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.6602780606329459,
+              "IMPULSIVE_EVENT": 0.3397219393670539,
+              "MACHINERY_HUM": 0.0,
+              "TONAL_ALARM": 0.0
+            },
             "left": {
               "leaf": false,
               "feature_index": 0,
               "feature_name": "rms_amplitude",
               "threshold": 0.07752785459160805,
+              "samples": 45,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.2019488428745432,
+                "IMPULSIVE_EVENT": 0.7980511571254567,
+                "MACHINERY_HUM": 0.0,
+                "TONAL_ALARM": 0.0
+              },
               "left": {
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 1.0,
+                "samples": 23,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 1.0,
@@ -343,6 +508,7 @@
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.5753508861796949,
+                "samples": 22,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.42464911382030524,
                   "IMPULSIVE_EVENT": 0.5753508861796949,
@@ -356,10 +522,18 @@
               "feature_index": 8,
               "feature_name": "band_energy_low_ratio",
               "threshold": 0.054977983236312866,
+              "samples": 70,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.9839000980442748,
+                "IMPULSIVE_EVENT": 0.01609990195572526,
+                "MACHINERY_HUM": 0.0,
+                "TONAL_ALARM": 0.0
+              },
               "left": {
                 "leaf": true,
                 "class": "AMBIENT_NOISE",
                 "confidence": 0.9069119840875186,
+                "samples": 12,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.9069119840875186,
                   "IMPULSIVE_EVENT": 0.09308801591248136,
@@ -371,6 +545,7 @@
                 "leaf": true,
                 "class": "AMBIENT_NOISE",
                 "confidence": 1.0,
+                "samples": 58,
                 "probabilities": {
                   "AMBIENT_NOISE": 1.0,
                   "IMPULSIVE_EVENT": 0.0,
@@ -386,20 +561,42 @@
           "feature_index": 0,
           "feature_name": "rms_amplitude",
           "threshold": 0.0268067829310894,
+          "samples": 2025,
+          "probabilities": {
+            "AMBIENT_NOISE": 0.6839016803322551,
+            "IMPULSIVE_EVENT": 0.2283512886641674,
+            "MACHINERY_HUM": 0.08577738961889424,
+            "TONAL_ALARM": 0.0019696413846832118
+          },
           "left": {
             "leaf": false,
             "feature_index": 3,
             "feature_name": "zero_crossing_rate",
             "threshold": 0.2495107650756836,
+            "samples": 184,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.015414742943103736,
+              "IMPULSIVE_EVENT": 0.21465354949962553,
+              "MACHINERY_HUM": 0.7699317075572707,
+              "TONAL_ALARM": 0.0
+            },
             "left": {
               "leaf": false,
               "feature_index": 8,
               "feature_name": "band_energy_low_ratio",
               "threshold": 0.09607642516493797,
+              "samples": 149,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.006425702392498724,
+                "IMPULSIVE_EVENT": 0.050785527232390396,
+                "MACHINERY_HUM": 0.9427887703751108,
+                "TONAL_ALARM": 0.0
+              },
               "left": {
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.563370710159701,
+                "samples": 12,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.436629289840299,
@@ -411,6 +608,7 @@
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.9771671854866555,
+                "samples": 137,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.007007924187916551,
                   "IMPULSIVE_EVENT": 0.015824890325427967,
@@ -424,10 +622,18 @@
               "feature_index": 8,
               "feature_name": "band_energy_low_ratio",
               "threshold": 0.06831387430429459,
+              "samples": 35,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.05129011382575392,
+                "IMPULSIVE_EVENT": 0.8686528324651205,
+                "MACHINERY_HUM": 0.08005705370912562,
+                "TONAL_ALARM": 0.0
+              },
               "left": {
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 1.0,
+                "samples": 23,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 1.0,
@@ -439,6 +645,7 @@
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.606783656124588,
+                "samples": 12,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.15354812299367623,
                   "IMPULSIVE_EVENT": 0.606783656124588,
@@ -453,15 +660,30 @@
             "feature_index": 1,
             "feature_name": "peak_amplitude",
             "threshold": 0.4761962890625,
+            "samples": 1841,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.7526672287864236,
+              "IMPULSIVE_EVENT": 0.22976034020062805,
+              "MACHINERY_HUM": 0.015400177636167293,
+              "TONAL_ALARM": 0.002172253376781005
+            },
             "left": {
               "leaf": false,
               "feature_index": 8,
               "feature_name": "band_energy_low_ratio",
               "threshold": 0.0840754471719265,
+              "samples": 1618,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.8409936752793248,
+                "IMPULSIVE_EVENT": 0.14133352086281822,
+                "MACHINERY_HUM": 0.015175484390392858,
+                "TONAL_ALARM": 0.0024973194674640263
+              },
               "left": {
                 "leaf": true,
                 "class": "AMBIENT_NOISE",
                 "confidence": 0.6565130506503749,
+                "samples": 527,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.6565130506503749,
                   "IMPULSIVE_EVENT": 0.3397395642087009,
@@ -473,6 +695,7 @@
                 "leaf": true,
                 "class": "AMBIENT_NOISE",
                 "confidence": 0.9331820874053084,
+                "samples": 1091,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.9331820874053084,
                   "IMPULSIVE_EVENT": 0.0421863170356167,
@@ -486,10 +709,18 @@
               "feature_index": 8,
               "feature_name": "band_energy_low_ratio",
               "threshold": 0.12336979806423187,
+              "samples": 223,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.1624259604642687,
+                "IMPULSIVE_EVENT": 0.8206723498198274,
+                "MACHINERY_HUM": 0.016901689715903886,
+                "TONAL_ALARM": 0.0
+              },
               "left": {
                 "leaf": true,
                 "class": "IMPULSIVE_EVENT",
                 "confidence": 0.9226354346507397,
+                "samples": 185,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.07736456534926028,
                   "IMPULSIVE_EVENT": 0.9226354346507397,
@@ -501,6 +732,7 @@
                 "leaf": true,
                 "class": "AMBIENT_NOISE",
                 "confidence": 0.6083183874884821,
+                "samples": 38,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.6083183874884821,
                   "IMPULSIVE_EVENT": 0.2861811473106249,
@@ -518,20 +750,42 @@
       "feature_index": 7,
       "feature_name": "spectral_bandwidth_hz",
       "threshold": 944.1415405273438,
+      "samples": 2326,
+      "probabilities": {
+        "AMBIENT_NOISE": 0.1414676240545743,
+        "IMPULSIVE_EVENT": 0.007986350791018228,
+        "MACHINERY_HUM": 0.6970737035126615,
+        "TONAL_ALARM": 0.15347232164174598
+      },
       "left": {
         "leaf": false,
         "feature_index": 6,
         "feature_name": "spectral_centroid_hz",
         "threshold": 691.5983276367188,
+        "samples": 114,
+        "probabilities": {
+          "AMBIENT_NOISE": 0.0,
+          "IMPULSIVE_EVENT": 0.0,
+          "MACHINERY_HUM": 0.19496867582396218,
+          "TONAL_ALARM": 0.8050313241760377
+        },
         "left": {
           "leaf": false,
           "feature_index": 2,
           "feature_name": "std_deviation",
           "threshold": 0.12825114279985428,
+          "samples": 27,
+          "probabilities": {
+            "AMBIENT_NOISE": 0.0,
+            "IMPULSIVE_EVENT": 0.0,
+            "MACHINERY_HUM": 0.8167240571323786,
+            "TONAL_ALARM": 0.1832759428676215
+          },
           "left": {
             "leaf": true,
             "class": "MACHINERY_HUM",
             "confidence": 1.0,
+            "samples": 15,
             "probabilities": {
               "AMBIENT_NOISE": 0.0,
               "IMPULSIVE_EVENT": 0.0,
@@ -543,6 +797,7 @@
             "leaf": true,
             "class": "MACHINERY_HUM",
             "confidence": 0.5864177663340844,
+            "samples": 12,
             "probabilities": {
               "AMBIENT_NOISE": 0.0,
               "IMPULSIVE_EVENT": 0.0,
@@ -555,6 +810,7 @@
           "leaf": true,
           "class": "TONAL_ALARM",
           "confidence": 1.0,
+          "samples": 87,
           "probabilities": {
             "AMBIENT_NOISE": 0.0,
             "IMPULSIVE_EVENT": 0.0,
@@ -568,25 +824,54 @@
         "feature_index": 7,
         "feature_name": "spectral_bandwidth_hz",
         "threshold": 1588.6434326171875,
+        "samples": 2212,
+        "probabilities": {
+          "AMBIENT_NOISE": 0.14873405377089416,
+          "IMPULSIVE_EVENT": 0.008396566606125313,
+          "MACHINERY_HUM": 0.7228641337845612,
+          "TONAL_ALARM": 0.12000524583841941
+        },
         "left": {
           "leaf": false,
           "feature_index": 6,
           "feature_name": "spectral_centroid_hz",
           "threshold": 877.8008117675781,
+          "samples": 1374,
+          "probabilities": {
+            "AMBIENT_NOISE": 0.20918913414174947,
+            "IMPULSIVE_EVENT": 0.002393811693794353,
+            "MACHINERY_HUM": 0.621410806211375,
+            "TONAL_ALARM": 0.16700624795308114
+          },
           "left": {
             "leaf": false,
             "feature_index": 0,
             "feature_name": "rms_amplitude",
             "threshold": 0.07442394644021988,
+            "samples": 519,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.03154436043700626,
+              "IMPULSIVE_EVENT": 0.0,
+              "MACHINERY_HUM": 0.9036356146035254,
+              "TONAL_ALARM": 0.0648200249594684
+            },
             "left": {
               "leaf": false,
               "feature_index": 9,
               "feature_name": "band_energy_high_ratio",
               "threshold": 0.0022092140279710293,
+              "samples": 31,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.0,
+                "IMPULSIVE_EVENT": 0.0,
+                "MACHINERY_HUM": 0.3901150860915337,
+                "TONAL_ALARM": 0.6098849139084662
+              },
               "left": {
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 1.0,
+                "samples": 18,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.0,
@@ -598,6 +883,7 @@
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.9239741368381018,
+                "samples": 13,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.0,
@@ -611,10 +897,18 @@
               "feature_index": 1,
               "feature_name": "peak_amplitude",
               "threshold": 0.4288330078125,
+              "samples": 488,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.033536177978751226,
+                "IMPULSIVE_EVENT": 0.0,
+                "MACHINERY_HUM": 0.9360610365352497,
+                "TONAL_ALARM": 0.03040278548599904
+              },
               "left": {
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.9731656755327633,
+                "samples": 435,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.015476393879675131,
                   "IMPULSIVE_EVENT": 0.0,
@@ -626,6 +920,7 @@
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.6287653538388372,
+                "samples": 53,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.18310490668804513,
                   "IMPULSIVE_EVENT": 0.0,
@@ -640,15 +935,30 @@
             "feature_index": 1,
             "feature_name": "peak_amplitude",
             "threshold": 0.2165985107421875,
+            "samples": 855,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.3184699338151532,
+              "IMPULSIVE_EVENT": 0.00386640022375687,
+              "MACHINERY_HUM": 0.4477960574880154,
+              "TONAL_ALARM": 0.2298676084730745
+            },
             "left": {
               "leaf": false,
               "feature_index": 9,
               "feature_name": "band_energy_high_ratio",
               "threshold": 0.043620793148875237,
+              "samples": 415,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.06286917847860356,
+                "IMPULSIVE_EVENT": 0.005258057548672913,
+                "MACHINERY_HUM": 0.6663177707941658,
+                "TONAL_ALARM": 0.26555499317855774
+              },
               "left": {
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.7477733639690655,
+                "samples": 352,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.07131277999259722,
                   "IMPULSIVE_EVENT": 0.006193631072939685,
@@ -660,6 +970,7 @@
                 "leaf": true,
                 "class": "TONAL_ALARM",
                 "confidence": 0.776059433820442,
+                "samples": 63,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.01541492552351348,
                   "IMPULSIVE_EVENT": 0.0,
@@ -673,10 +984,18 @@
               "feature_index": 1,
               "feature_name": "peak_amplitude",
               "threshold": 0.814605712890625,
+              "samples": 440,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.5642625157850325,
+                "IMPULSIVE_EVENT": 0.002528144995762679,
+                "MACHINERY_HUM": 0.23765968265892254,
+                "TONAL_ALARM": 0.19554965656028225
+              },
               "left": {
                 "leaf": true,
                 "class": "AMBIENT_NOISE",
                 "confidence": 0.615906574826664,
+                "samples": 404,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.615906574826664,
                   "IMPULSIVE_EVENT": 0.0027595331631041263,
@@ -688,6 +1007,7 @@
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.9725632539767267,
+                "samples": 36,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.0,
                   "IMPULSIVE_EVENT": 0.0,
@@ -703,20 +1023,42 @@
           "feature_index": 5,
           "feature_name": "dominant_frequency_hz",
           "threshold": 234.375,
+          "samples": 838,
+          "probabilities": {
+            "AMBIENT_NOISE": 0.05051827782633314,
+            "IMPULSIVE_EVENT": 0.018148687154190955,
+            "MACHINERY_HUM": 0.8876859689162534,
+            "TONAL_ALARM": 0.043647066103222436
+          },
           "left": {
             "leaf": false,
             "feature_index": 1,
             "feature_name": "peak_amplitude",
             "threshold": 0.317413330078125,
+            "samples": 806,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.034633149372003694,
+              "IMPULSIVE_EVENT": 0.004045167981223175,
+              "MACHINERY_HUM": 0.9196030201078941,
+              "TONAL_ALARM": 0.041718662538879014
+            },
             "left": {
               "leaf": false,
               "feature_index": 9,
               "feature_name": "band_energy_high_ratio",
               "threshold": 0.19895711541175842,
+              "samples": 649,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.01926269597400282,
+                "IMPULSIVE_EVENT": 0.0033459930280535666,
+                "MACHINERY_HUM": 0.9652120432910001,
+                "TONAL_ALARM": 0.012179267706943607
+              },
               "left": {
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.9721131812341216,
+                "samples": 637,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.012073730810931509,
                   "IMPULSIVE_EVENT": 0.0034080253434957456,
@@ -728,6 +1070,7 @@
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.592968007602154,
+                "samples": 12,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.40703199239784604,
                   "IMPULSIVE_EVENT": 0.0,
@@ -741,10 +1084,18 @@
               "feature_index": 0,
               "feature_name": "rms_amplitude",
               "threshold": 0.19410250335931778,
+              "samples": 157,
+              "probabilities": {
+                "AMBIENT_NOISE": 0.09848064304193717,
+                "IMPULSIVE_EVENT": 0.006949478429376751,
+                "MACHINERY_HUM": 0.730147202275353,
+                "TONAL_ALARM": 0.164422676253333
+              },
               "left": {
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.43114655966337717,
+                "samples": 68,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.18573579042969707,
                   "IMPULSIVE_EVENT": 0.016131455863616636,
@@ -756,6 +1107,7 @@
                 "leaf": true,
                 "class": "MACHINERY_HUM",
                 "confidence": 0.9564490562151332,
+                "samples": 89,
                 "probabilities": {
                   "AMBIENT_NOISE": 0.032440645779242536,
                   "IMPULSIVE_EVENT": 0.0,
@@ -770,10 +1122,18 @@
             "feature_index": 0,
             "feature_name": "rms_amplitude",
             "threshold": 0.07727416604757309,
+            "samples": 32,
+            "probabilities": {
+              "AMBIENT_NOISE": 0.4461119875146192,
+              "IMPULSIVE_EVENT": 0.3693742680700058,
+              "MACHINERY_HUM": 0.09284287277680571,
+              "TONAL_ALARM": 0.0916708716385694
+            },
             "left": {
               "leaf": true,
               "class": "IMPULSIVE_EVENT",
               "confidence": 0.8012277718008634,
+              "samples": 14,
               "probabilities": {
                 "AMBIENT_NOISE": 0.06451222055389623,
                 "IMPULSIVE_EVENT": 0.8012277718008634,
@@ -785,6 +1145,7 @@
               "leaf": true,
               "class": "AMBIENT_NOISE",
               "confidence": 0.7725030747677805,
+              "samples": 18,
               "probabilities": {
                 "AMBIENT_NOISE": 0.7725030747677805,
                 "IMPULSIVE_EVENT": 0.0,

@@ -15,7 +15,7 @@ from train_and_export import load_acoustic_frames
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "firmware" / "FeatureIQ_ESP32" / "edge_ai_model.h"
-JSON_MODEL = ROOT / "edge-ai" / "models" / "acoustic_tree.json"
+JSON_MODEL = ROOT / "edge-ai" / "models" / "acoustic_enhanced_tree.json"
 
 
 def predict_json_tree(tree: dict, vec: np.ndarray) -> tuple[str, float]:
@@ -31,7 +31,8 @@ def predict_json_tree(tree: dict, vec: np.ndarray) -> tuple[str, float]:
 def main() -> None:
     model_json = json.loads(JSON_MODEL.read_text(encoding="utf-8"))
     tree = model_json["tree"]
-    _, _, X_test, y_test, _ = load_acoustic_frames()
+    use_enh = len(model_json.get("feature_names", [])) >= 18
+    _, _, X_test, y_test, _ = load_acoustic_frames(enhanced=use_enh)
 
     cpp_src = f"""
 #include <iostream>
@@ -39,7 +40,10 @@ def main() -> None:
 
 int main() {{
     float f[FIQ_NUM_FEATURES];
-    while (std::cin >> f[0] >> f[1] >> f[2] >> f[3] >> f[4] >> f[5] >> f[6] >> f[7] >> f[8] >> f[9]) {{
+    while (true) {{
+        for (int i = 0; i < FIQ_NUM_FEATURES; i++) {{
+            if (!(std::cin >> f[i])) return 0;
+        }}
         FiqPrediction p = fiq_predict_acoustic(f);
         std::cout << FIQ_CLASS_NAMES[p.class_id] << " " << p.confidence << "\\n";
     }}

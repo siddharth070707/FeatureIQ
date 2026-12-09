@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 920" width="1560" height="920" font-family="DejaVu Sans, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940" font-family="DejaVu Sans, Arial, sans-serif">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
@@ -9,164 +9,153 @@
     <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
     </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6D28D9"/>
+    </marker>
   </defs>
 
-  <rect width="1560" height="920" fill="#FFFFFF"/>
+  <rect width="1600" height="940" fill="#FFFFFF"/>
 
-  <!-- Title -->
-  <text x="780" y="44" text-anchor="middle" font-size="26" font-weight="bold" fill="#0F172A">
-    FeatureIQ — Complete System Architecture Diagram
+  <text x="800" y="42" text-anchor="middle" font-size="26" font-weight="bold" fill="#0F172A">
+    FeatureIQ — Intelligent Acoustic &amp; Waveform System Architecture
   </text>
-  <text x="780" y="72" text-anchor="middle" font-size="15" fill="#475569">
-    Dual-Pipeline Waveform Intelligence: Live ESP32 + INMP441 Edge AI &amp; Recorded Acoustic/Seismic Analysis via Java RMI + MySQL
+  <text x="800" y="68" text-anchor="middle" font-size="14.5" fill="#475569">
+    Wi-Fi Primary + USB Fallback ESP32 Acquisition | Windowed DSP &amp; Edge AI | Aggregated Anomalies, Baselines &amp; Reports via Java RMI + MySQL
   </text>
 
   <!-- ZONE 1: Edge Hardware Node -->
-  <rect x="40" y="105" width="440" height="350" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.5"/>
-  <text x="260" y="136" text-anchor="middle" font-size="18" font-weight="bold" fill="#0F766E">1. Live Edge Node (ESP32 + INMP441)</text>
+  <rect x="35" y="96" width="430" height="400" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.5"/>
+  <text x="250" y="126" text-anchor="middle" font-size="18" font-weight="bold" fill="#0F766E">1. Edge Node (ESP32-WROOM-32 + INMP441)</text>
 
-  <rect x="70" y="158" width="380" height="58" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
-  <text x="260" y="183" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">INMP441 I2S Microphone (16 kHz, 24-bit)</text>
-  <text x="260" y="204" text-anchor="middle" font-size="13" fill="#475569">SCK: GPIO26 | WS: GPIO25 | SD: GPIO33 | L/R: GND</text>
+  <rect x="60" y="146" width="380" height="60" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="250" y="170" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">INMP441 I2S MEMS Mic (16 kHz, 24-bit)</text>
+  <text x="250" y="191" text-anchor="middle" font-size="12.5" fill="#475569">SCK: GPIO26 | WS: GPIO25 | SD: GPIO33 | L/R: GND</text>
 
-  <line x1="260" y1="216" x2="260" y2="244" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+  <line x1="250" y1="206" x2="250" y2="232" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
 
-  <rect x="70" y="246" width="380" height="62" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
-  <text x="260" y="272" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">ESP32 C++ DSP (feature_extractor.h)</text>
-  <text x="260" y="294" text-anchor="middle" font-size="13" fill="#475569">512-pt Hann FFT + 10 Standardized Acoustic Features</text>
+  <rect x="60" y="234" width="380" height="62" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="250" y="259" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">ESP32 C++ DSP (feature_extractor.h)</text>
+  <text x="250" y="280" text-anchor="middle" font-size="12.5" fill="#475569">512-pt Hann FFT + 18 Features (6 Sub-Bands)</text>
 
-  <line x1="260" y1="308" x2="260" y2="336" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+  <line x1="250" y1="296" x2="250" y2="322" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
 
-  <rect x="70" y="338" width="380" height="92" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
-  <text x="260" y="364" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">Local Edge AI (edge_ai_model.h)</text>
-  <text x="260" y="386" text-anchor="middle" font-size="13" fill="#475569">Exported Decision Tree (fiq_predict_acoustic)</text>
-  <text x="260" y="408" text-anchor="middle" font-size="13" font-weight="bold" fill="#0F766E">USB Serial FIQ1 JSON @ 115200 baud</text>
+  <rect x="60" y="324" width="380" height="60" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="250" y="348" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">Edge AI D6 Tree + Opt-In Buzzer</text>
+  <text x="250" y="369" text-anchor="middle" font-size="11.5" fill="#475569">100% Parity | GPIO27 NPN w/ 500ms Feedback Mute</text>
 
-  <!-- ZONE 2: Recorded Datasets + ML Training -->
-  <rect x="40" y="485" width="440" height="390" rx="14" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
-  <text x="260" y="516" text-anchor="middle" font-size="16.5" font-weight="bold" fill="#1D4ED8">2. Recorded Datasets &amp; Offline ML (edge-ai/)</text>
+  <line x1="250" y1="384" x2="250" y2="410" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
 
-  <rect x="58" y="538" width="404" height="64" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
-  <text x="260" y="564" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">Acoustic Pipeline: ESC-50 (16 kHz WAV)</text>
-  <text x="260" y="586" text-anchor="middle" font-size="12.5" fill="#475569">80 clips | Folds 1-3 Train / 4-5 Test | acoustic_tree.json</text>
+  <rect x="60" y="412" width="380" height="66" rx="8" fill="#CCFBF1" stroke="#0F766E" stroke-width="2"/>
+  <text x="250" y="436" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0F172A">Single-Transport FIQ1 Telemetry Lock</text>
+  <text x="250" y="456" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F766E">Primary: Wi-Fi UDP 47890 + TCP 47891 | Fallback: USB</text>
 
-  <rect x="58" y="618" width="404" height="64" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
-  <text x="260" y="644" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">Seismic Pipeline: EarthScope FDSN (100 Hz CSV)</text>
-  <text x="260" y="666" text-anchor="middle" font-size="12.5" fill="#475569">12 HHZ traces | Disjoint Windows | seismic_tree.json</text>
+  <!-- ZONE 2: Recorded Datasets -->
+  <rect x="35" y="518" width="430" height="390" rx="14" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <text x="250" y="548" text-anchor="middle" font-size="17" font-weight="bold" fill="#1D4ED8">2. Offline Recorded Pipelines (edge-ai/)</text>
 
-  <rect x="58" y="700" width="404" height="62" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
-  <text x="260" y="726" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">DatasetLoader (WAV / CSV Frame Slicer)</text>
-  <text x="260" y="748" text-anchor="middle" font-size="12.5" fill="#475569">512-sample WaveformSampleFrame (RECORDED_DATASET)</text>
+  <rect x="55" y="570" width="390" height="72" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <text x="250" y="596" text-anchor="middle" font-size="14" font-weight="bold" fill="#0F172A">Acoustic: ESC-50 &amp; MIMII 0 dB (16 kHz WAV)</text>
+  <text x="250" y="618" text-anchor="middle" font-size="11.5" fill="#475569">ESC-50 + 64 MIMII clips (fan/pump/slider/valve)</text>
 
-  <rect x="58" y="782" width="404" height="72" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
-  <text x="260" y="806" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#92400E">Physical Boundary Note</text>
-  <text x="260" y="826" text-anchor="middle" font-size="12.5" fill="#451A03">INMP441 is acoustic only; Seismic mode classifies</text>
-  <text x="260" y="844" text-anchor="middle" font-size="12.5" fill="#451A03">recorded seismograms (no earthquake prediction).</text>
+  <rect x="55" y="658" width="390" height="72" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <text x="250" y="684" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">Seismic Pipeline: EarthScope FDSN (100 Hz CSV)</text>
+  <text x="250" y="706" text-anchor="middle" font-size="12.5" fill="#475569">12 HHZ traces | Disjoint Windows | seismic_tree.json</text>
 
-  <!-- ZONE 3: Java Backend & Data Structures -->
-  <rect x="540" y="105" width="540" height="530" rx="14" fill="#F8FAFC" stroke="#334155" stroke-width="2.5"/>
-  <text x="810" y="136" text-anchor="middle" font-size="18" font-weight="bold" fill="#0F172A">3. Java Core Backend &amp; RMI Server (java-core/)</text>
+  <rect x="55" y="746" width="390" height="70" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <text x="250" y="772" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">DatasetLoader &amp; DataOrigin Guard</text>
+  <text x="250" y="794" text-anchor="middle" font-size="12.5" fill="#475569">Strictly separates LIVE_HARDWARE vs RECORDED_DATASET</text>
 
-  <rect x="570" y="158" width="230" height="68" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
-  <text x="685" y="184" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">Esp32SerialBridge</text>
-  <text x="685" y="206" text-anchor="middle" font-size="12.5" fill="#475569">jSerialComm + FIQ1 Parser</text>
+  <rect x="55" y="832" width="390" height="58" rx="8" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+  <text x="250" y="857" text-anchor="middle" font-size="13" font-weight="bold" fill="#1E3A8A">Scientific Honesty Guardrail</text>
+  <text x="250" y="876" text-anchor="middle" font-size="12" fill="#1E40AF">Normalized units only; no uncalibrated dB SPL or fault claims</text>
 
-  <rect x="820" y="158" width="230" height="68" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/>
-  <text x="935" y="184" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">FrameProcessingQueue</text>
-  <text x="935" y="206" text-anchor="middle" font-size="12.5" fill="#475569">ArrayBlockingQueue (cap 256)</text>
+  <!-- ZONE 3: Java Core Backend & Intelligence -->
+  <rect x="515" y="96" width="600" height="812" rx="14" fill="#F8FAFC" stroke="#334155" stroke-width="2.5"/>
+  <text x="815" y="126" text-anchor="middle" font-size="18" font-weight="bold" fill="#0F172A">3. Java Core Backend, Intelligence &amp; RMI Server</text>
 
-  <line x1="800" y1="192" x2="818" y2="192" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Acquisition Bridges -->
+  <rect x="540" y="148" width="550" height="84" rx="8" fill="#ECFEFF" stroke="#0E7490" stroke-width="1.8"/>
+  <text x="815" y="173" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">Non-Conflicting Acquisition &amp; FIQ1 Parser</text>
+  <text x="815" y="195" text-anchor="middle" font-size="12.5" fill="#334155">Esp32WifiBridge (UDP 47890 Discovery + TCP 47891 / Manual IP) | Esp32SerialBridge</text>
+  <text x="815" y="215" text-anchor="middle" font-size="12" fill="#0E7490">Fiq1ProtocolParser + Auto-Detect Thread + Single-Source MutEx</text>
 
-  <rect x="570" y="248" width="480" height="82" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
-  <text x="810" y="274" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">WaveformProcessor &amp; FastFourierTransform</text>
-  <text x="810" y="296" text-anchor="middle" font-size="13" fill="#475569">Mean, RMS, Peak, Variance, StdDev, ZCR, Crest Factor, Radix-2 FFT</text>
-  <text x="810" y="316" text-anchor="middle" font-size="13" fill="#475569">Dominant Freq, Spectral Centroid/BW, Band Ratios, Signal Segmentation</text>
+  <line x1="440" y1="445" x2="538" y2="195" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+  <line x1="445" y1="780" x2="538" y2="205" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
 
-  <line x1="935" y1="226" x2="935" y2="246" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Core Data Structures -->
+  <rect x="540" y="252" width="550" height="140" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.8"/>
+  <text x="815" y="276" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">Thread-Safe Java Data Structures</text>
+  <text x="560" y="302" font-size="12.5" fill="#1E293B">- FrameProcessingQueue (LinkedBlockingQueue&lt;Frame&gt; 256)</text>
+  <text x="560" y="324" font-size="12.5" fill="#1E293B">- CircularWaveformBuffer (O(1) synchronized ring buffer, 16,384)</text>
+  <text x="560" y="346" font-size="12.5" fill="#1E293B">- AnomalyPriorityQueue (Severity + Score max-heap priority queue)</text>
+  <text x="560" y="368" font-size="12.5" fill="#1E293B">- ClassificationFeatureLookup (HashMap) &amp; WaveformHistoryStore</text>
 
-  <rect x="570" y="352" width="230" height="74" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
-  <text x="685" y="378" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">WaveformClassifier</text>
-  <text x="685" y="400" text-anchor="middle" font-size="12.5" fill="#475569">JSON Decision Trees + Conf.</text>
+  <!-- Frame DSP & Classification -->
+  <rect x="540" y="410" width="550" height="92" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+  <text x="815" y="434" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">18-Feat DSP, Saabas XAI &amp; Safeguarded Anomaly Engine</text>
+  <text x="815" y="456" text-anchor="middle" font-size="12" fill="#475569">WaveformProcessor (512-pt Hann, 6 Sub-Bands, Flatness, Rolloff)</text>
+  <text x="815" y="478" text-anchor="middle" font-size="12" fill="#475569">WaveformClassifier (Saabas XAI) + MAD/3-of-5 Guarded Baseline</text>
 
-  <rect x="820" y="352" width="230" height="74" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
-  <text x="935" y="378" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">AnomalyDetector</text>
-  <text x="935" y="400" text-anchor="middle" font-size="12.5" fill="#475569">Rolling Z-Score + Clipping</text>
+  <!-- Intelligent Analysis Suite -->
+  <rect x="540" y="520" width="550" height="162" rx="8" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/>
+  <text x="815" y="544" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#5B21B6">Intelligent Window Analysis, Baselines &amp; Reports</text>
+  <text x="560" y="570" font-size="12.5" fill="#1E293B">- WaveformWindowAnalyzer: 10s / 30s / 60s stats &amp; Stability Score (0-100)</text>
+  <text x="560" y="592" font-size="12.5" fill="#1E293B">- AnomalyEpisodeAggregator: merges consecutive anomalies into episodes</text>
+  <text x="560" y="614" font-size="12.5" fill="#1E293B">- BaselineManager: saves normal reference &amp; computes % shift deviations</text>
+  <text x="560" y="636" font-size="12.5" fill="#1E293B">- IntelligentInterpreter: dynamic detected/matters/recommendation text</text>
+  <text x="560" y="658" font-size="12.5" fill="#1E293B">- ReportGenerator: 30s auto + on-demand TXT / RFC-4180 CSV export</text>
 
-  <line x1="720" y1="330" x2="685" y2="350" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="900" y1="330" x2="935" y2="350" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- RMI Facade & JDBC -->
+  <rect x="540" y="700" width="550" height="90" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="815" y="725" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#92400E">Java RMI Server (FeatureIQServiceImpl @ 1099 / 1100)</text>
+  <text x="815" y="748" text-anchor="middle" font-size="12.5" fill="#78350F">Serializes status, frames, episodes, window summaries, baselines &amp; reports</text>
+  <text x="815" y="769" text-anchor="middle" font-size="12" fill="#92400E">Delegates persistence cleanly to MySqlWaveformRepository / InMemory fallback</text>
 
-  <!-- Data Structures Box -->
-  <rect x="570" y="448" width="480" height="164" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.8"/>
-  <text x="810" y="474" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">Core Data Structures &amp; RMI Facade</text>
-  <text x="590" y="502" font-size="13.5" fill="#1E293B">• CircularWaveformBuffer (16,384-sample O(1) ring buffer)</text>
-  <text x="590" y="526" font-size="13.5" fill="#1E293B">• AnomalyPriorityQueue (Severity-ordered PriorityQueue)</text>
-  <text x="590" y="550" font-size="13.5" fill="#1E293B">• ClassificationFeatureLookup (O(1) HashMap frame index)</text>
-  <text x="590" y="574" font-size="13.5" fill="#1E293B">• WaveformHistoryStore (Bounded ArrayList filterable history)</text>
-  <text x="590" y="598" font-size="13.5" font-weight="bold" fill="#1D4ED8">• FeatureIQServiceImpl (Java RMI Registry Port 1099)</text>
+  <rect x="540" y="808" width="550" height="78" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="815" y="832" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F766E">MySqlWaveformRepository (JDBC + Safe Migrations)</text>
+  <text x="815" y="853" text-anchor="middle" font-size="12.5" fill="#334155">Transactional batching + idempotent ensureSchemaMigrations() on startup</text>
+  <text x="815" y="873" text-anchor="middle" font-size="12" fill="#475569">Auto-fallback to InMemoryWaveformRepository if unconfigured</text>
 
-  <!-- ZONE 4: MySQL Database -->
-  <rect x="540" y="665" width="540" height="210" rx="14" fill="#FAF5FF" stroke="#7E22CE" stroke-width="2.5"/>
-  <text x="810" y="698" text-anchor="middle" font-size="18" font-weight="bold" fill="#7E22CE">4. Persistence Layer (JDBC &amp; MySQL 8.4)</text>
+  <!-- ZONE 4: Swing Client & MySQL -->
+  <rect x="1165" y="96" width="400" height="450" rx="14" fill="#F0F9FF" stroke="#0284C7" stroke-width="2.5"/>
+  <text x="1365" y="126" text-anchor="middle" font-size="18" font-weight="bold" fill="#0369A1">4. Swing Dashboard Client</text>
+  <text x="1365" y="149" text-anchor="middle" font-size="12.5" fill="#475569">FeatureIQDashboardFrame + 100%-200% Zoom (Native &amp; noVNC)</text>
 
-  <rect x="570" y="718" width="230" height="132" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="1.8"/>
-  <text x="685" y="746" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0F172A">MySqlWaveformRepository</text>
-  <text x="685" y="770" text-anchor="middle" font-size="12.5" fill="#475569">PreparedStatements</text>
-  <text x="685" y="790" text-anchor="middle" font-size="12.5" fill="#475569">Transactional Batch Writes</text>
-  <text x="685" y="810" text-anchor="middle" font-size="12.5" fill="#475569">DbConfig (db.properties)</text>
-  <text x="685" y="832" text-anchor="middle" font-size="12" fill="#64748B">(Fallback: InMemoryRepo)</text>
+  <rect x="1188" y="168" width="354" height="62" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+  <text x="1365" y="193" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0F172A">Header, Badges &amp; Manual Wi-Fi Dialog</text>
+  <text x="1365" y="214" text-anchor="middle" font-size="12" fill="#475569">ESP32 Transport | Wi-Fi RSSI | RMI | MySQL Status</text>
 
-  <rect x="830" y="718" width="220" height="132" rx="8" fill="#FFFFFF" stroke="#7E22CE" stroke-width="1.8"/>
-  <text x="940" y="746" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#7E22CE">MySQL featureiq DB</text>
-  <text x="850" y="772" font-size="12.5" fill="#1E293B">• devices</text>
-  <text x="850" y="791" font-size="12.5" fill="#1E293B">• waveform_sessions</text>
-  <text x="850" y="810" font-size="12.5" fill="#1E293B">• waveform_features</text>
-  <text x="850" y="829" font-size="12.5" fill="#1E293B">• classification_results</text>
-  <text x="850" y="848" font-size="12.5" fill="#1E293B">• anomaly_events</text>
+  <rect x="1188" y="244" width="354" height="62" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+  <text x="1365" y="269" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0F172A">Real-Time Plots &amp; 16+ DSP Features</text>
+  <text x="1365" y="290" text-anchor="middle" font-size="12" fill="#475569">WaveformGraphPanel + SpectrumGraphPanel + KPIs</text>
 
-  <line x1="800" y1="784" x2="828" y2="784" stroke="#7E22CE" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="1188" y="320" width="354" height="148" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+  <text x="1365" y="344" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0F172A">5 Organized Inspection Tabs</text>
+  <text x="1205" y="368" font-size="12" fill="#1E293B">1. Analysis &amp; Interpretation (10s/30s/60s)</text>
+  <text x="1205" y="390" font-size="12" fill="#1E293B">2. Anomalies (Episodes &amp; Priority Queue)</text>
+  <text x="1205" y="412" font-size="12" fill="#1E293B">3. Baselines &amp; Deviations (% Shift Track)</text>
+  <text x="1205" y="434" font-size="12" fill="#1E293B">4. Analysis Reports (Preview + TXT/CSV Export)</text>
+  <text x="1205" y="456" font-size="12" fill="#1E293B">5. Database / Session History</text>
 
-  <!-- ZONE 5: Java Swing Dashboard & Demo Launcher -->
-  <rect x="1140" y="105" width="380" height="770" rx="14" fill="#F8FAFC" stroke="#0284C7" stroke-width="2.5"/>
-  <text x="1330" y="136" text-anchor="middle" font-size="18" font-weight="bold" fill="#0369A1">5. Java Swing Client (dashboard/)</text>
+  <rect x="1188" y="482" width="354" height="46" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+  <text x="1365" y="510" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0369A1">scripts/demo-launcher.sh (12 Faculty Actions)</text>
 
-  <rect x="1170" y="164" width="320" height="118" rx="8" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
-  <text x="1330" y="192" text-anchor="middle" font-size="16" font-weight="bold" fill="#2DD4BF">FeatureIQDashboardFrame</text>
-  <text x="1330" y="218" text-anchor="middle" font-size="13" fill="#E2E8F0">Dark Theme + HiDPI + 100%-200% Zoom</text>
-  <text x="1330" y="240" text-anchor="middle" font-size="13" fill="#CBD5E1">180ms SwingWorker RMI Polling</text>
-  <text x="1330" y="262" text-anchor="middle" font-size="12.5" fill="#34D399">Status: ESP32 | RMI | DB: MYSQL</text>
+  <rect x="1165" y="576" width="400" height="332" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2.5"/>
+  <text x="1365" y="608" text-anchor="middle" font-size="18" font-weight="bold" fill="#065F46">5. MySQL 8.4 Persistent Store</text>
+  <text x="1365" y="630" text-anchor="middle" font-size="12.5" fill="#047857">9 Normalized InnoDB Tables (UTF8MB4)</text>
 
-  <rect x="1170" y="304" width="320" height="120" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8"/>
-  <text x="1330" y="330" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">Three Operating Modes</text>
-  <text x="1190" y="356" font-size="13" fill="#1E293B">1. Live Acoustic Acquisition (ESP32)</text>
-  <text x="1190" y="380" font-size="13" fill="#1E293B">2. Recorded Acoustic Waveform Replay</text>
-  <text x="1190" y="404" font-size="13" fill="#1E293B">3. Recorded Seismic Waveform Analysis</text>
+  <rect x="1188" y="648" width="354" height="240" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
+  <text x="1208" y="676" font-size="13" font-weight="bold" fill="#0F172A">Core Acquisition Tables (Preserved)</text>
+  <text x="1208" y="698" font-size="12" fill="#334155">- devices, waveform_sessions</text>
+  <text x="1208" y="718" font-size="12" fill="#334155">- waveform_features, classification_results</text>
+  <text x="1208" y="738" font-size="12" fill="#334155">- anomaly_events</text>
+  <text x="1208" y="766" font-size="13" font-weight="bold" fill="#065F46">Migrated Research Tables (Added)</text>
+  <text x="1208" y="786" font-size="11.5" fill="#334155">- anomaly_episodes (aggregated bursts)</text>
+  <text x="1208" y="805" font-size="11.5" fill="#334155">- baseline_profiles (saved normal baselines)</text>
+  <text x="1208" y="824" font-size="11.5" fill="#334155">- analysis_reports (TXT/CSV-ready)</text>
+  <text x="1208" y="843" font-size="11.5" fill="#334155">- frame_research_metrics (XAI + subbands)</text>
+  <text x="1208" y="870" font-size="11.5" font-weight="bold" fill="#047857">Volume: featureiq_mysql_data (host 3307 / 3306)</text>
 
-  <rect x="1170" y="446" width="320" height="220" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8"/>
-  <text x="1330" y="472" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">Live Visualizations &amp; Tables</text>
-  <text x="1190" y="498" font-size="13" fill="#1E293B">• Time-Domain Waveform Graph</text>
-  <text x="1190" y="522" font-size="13" fill="#1E293B">• FFT Frequency Spectrum + Peak</text>
-  <text x="1190" y="546" font-size="13" fill="#1E293B">• KPI Cards (RMS, Peak, Freq, AI Class)</text>
-  <text x="1190" y="570" font-size="13" fill="#1E293B">• 16-Row Extracted Features Table</text>
-  <text x="1190" y="594" font-size="13" fill="#1E293B">• Priority Anomaly Event History</text>
-  <text x="1190" y="618" font-size="13" fill="#1E293B">• Persisted MySQL Session History</text>
-
-  <rect x="1170" y="690" width="320" height="150" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.8"/>
-  <text x="1330" y="718" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A">Faculty Demonstration Launcher</text>
-  <text x="1330" y="742" text-anchor="middle" font-size="13" fill="#475569">DemoLauncherFrame + demo-launcher.sh</text>
-  <text x="1330" y="766" text-anchor="middle" font-size="13" fill="#475569">10 Curated Options + Ubuntu Shortcuts</text>
-  <text x="1330" y="790" text-anchor="middle" font-size="13" fill="#475569">125% Default Zoom (100%-200%)</text>
-  <text x="1330" y="814" text-anchor="middle" font-size="12.5" fill="#0F766E">Live Code, DB, Tests &amp; Docs Access</text>
-
-  <!-- Inter-Zone Arrows -->
-  <!-- ESP32 -> SerialBridge -->
-  <polyline points="450,395 504,395 504,186 568,186" fill="none" stroke="#0F766E" stroke-width="3" marker-end="url(#arrowTeal)"/>
-  <!-- DatasetLoader -> FrameProcessingQueue routed cleanly along top gutter y=92 into right side of queue -->
-  <polyline points="462,731 520,731 520,92 1068,92 1068,192 1052,192" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrowBlue)"/>
-  <!-- Backend -> MySqlRepo -->
-  <line x1="685" y1="612" x2="685" y2="716" stroke="#7E22CE" stroke-width="3" marker-end="url(#arrow)"/>
-  <!-- RMI <-> Swing Dashboard -->
-  <polyline points="1050,588 1110,588 1110,218 1168,218" fill="none" stroke="#0284C7" stroke-width="3" marker-end="url(#arrowBlue)"/>
-  <polyline points="1168,242 1110,242 1110,602 1052,602" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrowBlue)"/>
-  <rect x="1084" y="346" width="52" height="168" rx="6" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
-  <text x="1110" y="430" text-anchor="middle" font-size="13" font-weight="bold" fill="#0369A1" transform="rotate(-90 1110,430)">Java RMI (Port 1099)</text>
+  <line x1="1090" y1="742" x2="1163" y2="330" stroke="#D97706" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1090" y1="846" x2="1163" y2="755" stroke="#059669" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
 </svg>

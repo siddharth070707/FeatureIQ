@@ -1,9 +1,9 @@
-# FeatureIQ Return Checklist
+# FeatureIQ Return Checklist (Physical ESP32 Wi-Fi & USB Verification)
 
-Complete these steps when you return with the ESP32-WROOM-32 and INMP441 hardware:
+Complete these steps when you connect your **ESP32-WROOM-32 + INMP441** hardware on an accessible Wi-Fi network:
 
-## 1. Hardware Wiring Verification
-Confirm all jumper wire connections between the **INMP441 I2S Microphone** and **ESP32-WROOM-32**:
+## 1. Verified Hardware Baseline (`ttyACM0`, Firmware v2.0.0)
+- **Physical ESP32-WROOM-32 + INMP441**: `v2.0.0` uploaded and running at `/dev/ttyACM0`, with deferred TCP/UDP lifecycle fix (`serviceNetworkLifecycle()` / `stopNetworkServices()`), live USB streaming (`16 kHz`, 18 DSP features, optional GPIO 27 buzzer disabled by default), Docker Compose health, and automatic USB hot-plug reconnection physically verified.
 
 | INMP441 Pin | ESP32-WROOM-32 Pin | Notes |
 |---|---|---|
@@ -14,27 +14,15 @@ Confirm all jumper wire connections between the **INMP441 I2S Microphone** and *
 | `SD` (DOUT) | `GPIO33` | I2S serial data |
 | `L/R` | `GND` | Selects Left channel |
 
-## 2. Database Setup (MySQL)
-1. Start MySQL if not running: `sudo systemctl status mysql`
-2. Configure credentials in `.env` or `database/db.properties` (copied from `database/db.properties.template`).
-3. Run `./scripts/init-db.sh` to create the `featureiq` database, tables, and application user.
+## 2. Secure Wi-Fi Provisioning Over Active USB (`SET_WIFI` / `CLEAR_WIFI`)
+1. Open the Swing Dashboard (`http://localhost:6080` in Docker noVNC or native `./scripts/run.sh`) and click **Wi-Fi Setup...**.
+2. Enter your Wi-Fi **SSID** and masked **Password**, then click **Provision & Connect Wi-Fi**:
+   - Credentials are encrypted (`AES-256-GCM`) to `LocalManagementServer` (bound strictly to trusted local/internal container interfaces; never sent over unauthenticated RMI or logged) and sent over USB (`SET_WIFI` `"pass"` field) **without interrupting active USB acquisition**.
+   - FeatureIQ polls `Fiq1ProtocolParser.StatusInfo` (`wifiConnected`, `ip`, `tcpPort`, `rssi`) and verifies the wireless `FIQ1` TCP endpoint (`47891`) before switching transport—automatically keeping or restoring USB fallback if association fails (invalid credentials) or handover fails.
+3. Ensure your laptop/Docker host and ESP32 share an accessible Wi-Fi network without AP/Client Isolation.
 
-## 3. Serial Port Selection & Permissions
-1. Plug the ESP32 into USB.
-2. Check detected serial port: `ls -l /dev/ttyUSB* /dev/ttyACM*`
-3. Verify your user is in the `dialout` group (`groups` — if not, `sudo usermod -aG dialout $USER`).
-
-## 4. Firmware Upload (Do Not Upload Blindly)
-1. Review `firmware/FeatureIQ_ESP32/FeatureIQ_ESP32.ino`.
-2. Upload using Arduino IDE or:
-   `/opt/arduino-ide/resources/app/lib/backend/resources/arduino-cli upload -p /dev/ttyUSB0 --fqbn esp32:esp32:esp32 firmware/FeatureIQ_ESP32`
-3. Verify serial output at `115200` baud shows `STATUS` and `FRAME` JSON packets.
-
-## 5. Physical Hardware & End-to-End Testing
-1. Launch FeatureIQ (`./scripts/run.sh`) or start RMI server + Dashboard.
-2. Select **Live Acoustic Acquisition** mode and choose `/dev/ttyUSB0`.
-3. Speak, clap, or play a test tone near the INMP441 and confirm live waveform, FFT spectrum, Edge AI label, and MySQL persistence.
-
-## 6. Final Demonstration & Submission Screenshots
-1. Capture live hardware screenshots if required (offline recorded-mode dashboard screenshots are already prepared in `docs/screenshots/`).
-2. Verify PO1–PO11 and PSO1–PSO3 mappings in `docs/PROJECT_REPORT.md` against your institution's official syllabus sheet.
+## 3. Wireless Acquisition, Disconnect, Router Restart & USB Fallback Checks
+1. Confirm `WIFI: STANDBY (USB ACTIVE)` transitions cleanly after provisioning/verification to `ESP32: CONNECTED (WIFI | <ip>:47891)` and `WIFI: LIVE (<ip> | <rssi> dBm)`.
+2. Confirm live waveforms, FFT spectrum, `10s / 30s / 60s` window summaries, baselines, aggregated anomalies, and auto/on-demand reports populate with `DataOrigin=LIVE_HARDWARE`.
+3. **Router Restart / Disconnect Test**: Power-cycle the ESP32 or Wi-Fi AP and confirm clean TCP disconnect followed by automatic USB fallback restore (if USB connected) or automatic Wi-Fi reconnect when the router returns.
+4. **Disconnect & Clear Test**: In **Wi-Fi Setup...**, test **Disconnect Wi-Fi** (restores USB fallback if attached) and **Clear Saved Wi-Fi** (`CLEAR_WIFI` via USB without interrupting live USB acquisition).

@@ -104,6 +104,11 @@ public final class FastFourierTransform {
         double nyquist = sampleRateHz * 0.5;
         double lowCutoff = sampleRateHz >= 1000.0 ? 500.0 : nyquist * 0.10;
         double midCutoff = sampleRateHz >= 1000.0 ? 2000.0 : nyquist * 0.40;
+        double[] subBandEdges = sampleRateHz >= 1000.0
+                ? new double[]{0.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, Double.POSITIVE_INFINITY}
+                : new double[]{0.0, nyquist * 0.03125, nyquist * 0.0625, nyquist * 0.125,
+                        nyquist * 0.25, nyquist * 0.50, Double.POSITIVE_INFINITY};
+        double[] subBandEnergies = new double[6];
 
         for (int k = 0; k < numBins; k++) {
             frequencies[k] = k * freqStep;
@@ -128,22 +133,57 @@ public final class FastFourierTransform {
                 } else {
                     highEnergy += binEnergy;
                 }
+                for (int b = 0; b < 6; b++) {
+                    if (frequencies[k] >= subBandEdges[b] && frequencies[k] < subBandEdges[b + 1]) {
+                        subBandEnergies[b] += binEnergy;
+                        break;
+                    }
+                }
             }
         }
 
         double centroid = magSum > 1e-12 ? (weightedFreqSum / magSum) : 0.0;
         double varianceFreqSum = 0.0;
+        double logMagSum = 0.0;
+        int posBins = Math.max(1, numBins - 1);
         if (magSum > 1e-12) {
             for (int k = 1; k < numBins; k++) {
                 double diff = frequencies[k] - centroid;
                 varianceFreqSum += diff * diff * magnitudes[k];
+                logMagSum += Math.log(Math.max(magnitudes[k], 1e-12));
             }
         }
         double bandwidth = magSum > 1e-12 ? Math.sqrt(varianceFreqSum / magSum) : 0.0;
+        double flatness = 0.0;
+        if (magSum > 1e-12) {
+            double geomMean = Math.exp(logMagSum / posBins);
+            double arithMean = magSum / posBins;
+            flatness = Math.min(1.0, Math.max(0.0, geomMean / arithMean));
+        }
+
+        double rolloffHz = 0.0;
+        if (totalEnergy > 1e-12) {
+            double target = 0.85 * totalEnergy;
+            double cumEnergy = 0.0;
+            for (int k = 1; k < numBins; k++) {
+                cumEnergy += magnitudes[k] * magnitudes[k];
+                if (cumEnergy >= target) {
+                    rolloffHz = frequencies[k];
+                    break;
+                }
+            }
+            if (rolloffHz == 0.0) {
+                rolloffHz = frequencies[numBins - 1];
+            }
+        }
 
         double lowRatio = totalEnergy > 1e-12 ? (lowEnergy / totalEnergy) : 0.0;
         double midRatio = totalEnergy > 1e-12 ? (midEnergy / totalEnergy) : 0.0;
         double highRatio = totalEnergy > 1e-12 ? (highEnergy / totalEnergy) : 0.0;
+        double[] subBandRatios = new double[6];
+        for (int b = 0; b < 6; b++) {
+            subBandRatios[b] = totalEnergy > 1e-12 ? (subBandEnergies[b] / totalEnergy) : 0.0;
+        }
 
         return new FrequencySpectrum(
                 sampleRateHz,
@@ -157,7 +197,10 @@ public final class FastFourierTransform {
                 totalEnergy,
                 lowRatio,
                 midRatio,
-                highRatio
+                highRatio,
+                subBandRatios,
+                flatness,
+                rolloffHz
         );
     }
 

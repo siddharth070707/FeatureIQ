@@ -1,5 +1,6 @@
 package com.featureiq.rmi;
 
+import com.featureiq.backend.LocalManagementServer;
 import com.featureiq.util.FeatureIQLogger;
 
 import java.rmi.registry.LocateRegistry;
@@ -30,10 +31,14 @@ public class FeatureIQServerMain {
             Registry registry = LocateRegistry.createRegistry(port);
             FeatureIQServiceImpl service = new FeatureIQServiceImpl();
             registry.rebind(FeatureIQService.RMI_BIND_NAME, service);
+            LocalManagementServer mgmtServer = LocalManagementServer.startDefault(service);
             LOG.info("FeatureIQ RMI Server listening on port " + port
                     + " as '" + FeatureIQService.RMI_BIND_NAME + "'");
 
-            Runtime.getRuntime().addShutdownHook(new Thread(service::shutdown));
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                mgmtServer.stop();
+                service.shutdown();
+            }));
             Thread.currentThread().join();
         } catch (Exception e) {
             LOG.log(Level.SEVERE, "FeatureIQ RMI Server failed to start", e);

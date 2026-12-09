@@ -21,7 +21,10 @@ typedef struct {
     float bandwidth;
     float e_low_ratio;
     float e_high_ratio;
-    float ml_features[10];
+    float spectral_flatness;
+    float spectral_rolloff_hz;
+    float subband_ratios[6];
+    float ml_features[18];
 } FiqFeatureSummary;
 
 static inline void fiq_fft_512(float* real, float* imag) {
@@ -129,6 +132,7 @@ static inline void fiq_extract_features(const float* samples, FiqFeatureSummary*
     float total_energy = 0.0f;
     float low_energy = 0.0f;
     float high_energy = 0.0f;
+    float sb_energy[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 
     for (int k = 0; k < num_bins; k++) {
         float raw = hypotf(fft_real[k], fft_imag[k]);
@@ -149,18 +153,60 @@ static inline void fiq_extract_features(const float* samples, FiqFeatureSummary*
             } else if (freq >= 2000.0f) {
                 high_energy += e;
             }
+            if (freq < 250.0f) {
+                sb_energy[0] += e;
+            } else if (freq < 500.0f) {
+                sb_energy[1] += e;
+            } else if (freq < 1000.0f) {
+                sb_energy[2] += e;
+            } else if (freq < 2000.0f) {
+                sb_energy[3] += e;
+            } else if (freq < 4000.0f) {
+                sb_energy[4] += e;
+            } else {
+                sb_energy[5] += e;
+            }
         }
     }
 
     float centroid = (mag_sum > 1e-15f) ? (weighted_freq / mag_sum) : 0.0f;
     float bw_sum = 0.0f;
+    double log_mag_sum = 0.0;
+    int pos_bins = num_bins - 1;
     if (mag_sum > 1e-15f) {
         for (int k = 1; k < num_bins; k++) {
             float diff = ((float)k * freq_step) - centroid;
             bw_sum += diff * diff * mags[k];
+            double safe_m = (mags[k] > 1e-12f) ? (double)mags[k] : 1e-12;
+            log_mag_sum += log(safe_m);
         }
     }
     float bandwidth = (mag_sum > 1e-15f) ? sqrtf(bw_sum / mag_sum) : 0.0f;
+    float flatness = 0.0f;
+    if (mag_sum > 1e-15f && pos_bins > 0) {
+        double geom_mean = exp(log_mag_sum / (double)pos_bins);
+        double arith_mean = (double)mag_sum / (double)pos_bins;
+        flatness = (float)(geom_mean / arith_mean);
+        if (flatness < 0.0f) flatness = 0.0f;
+        if (flatness > 1.0f) flatness = 1.0f;
+    }
+
+    float rolloff_hz = 0.0f;
+    if (total_energy > 1e-24f) {
+        float target = 0.85f * total_energy;
+        float cum_e = 0.0f;
+        for (int k = 1; k < num_bins; k++) {
+            cum_e += mags[k] * mags[k];
+            if (cum_e >= target) {
+                rolloff_hz = (float)k * freq_step;
+                break;
+            }
+        }
+        if (rolloff_hz == 0.0f) {
+            rolloff_hz = (float)(num_bins - 1) * freq_step;
+        }
+    }
+
     float e_low_ratio = (total_energy > 1e-24f) ? (low_energy / total_energy) : 0.0f;
     float e_high_ratio = (total_energy > 1e-24f) ? (high_energy / total_energy) : 0.0f;
 
@@ -177,6 +223,8 @@ static inline void fiq_extract_features(const float* samples, FiqFeatureSummary*
     out->bandwidth = bandwidth;
     out->e_low_ratio = e_low_ratio;
     out->e_high_ratio = e_high_ratio;
+    out->spectral_flatness = flatness;
+    out->spectral_rolloff_hz = rolloff_hz;
 
     out->ml_features[0] = rms;
     out->ml_features[1] = peak;
@@ -188,6 +236,13 @@ static inline void fiq_extract_features(const float* samples, FiqFeatureSummary*
     out->ml_features[7] = bandwidth;
     out->ml_features[8] = e_low_ratio;
     out->ml_features[9] = e_high_ratio;
+    for (int b = 0; b < 6; b++) {
+        float sr_ratio = (total_energy > 1e-24f) ? (sb_energy[b] / total_energy) : 0.0f;
+        out->subband_ratios[b] = sr_ratio;
+        out->ml_features[10 + b] = sr_ratio;
+    }
+    out->ml_features[16] = flatness;
+    out->ml_features[17] = rolloff_hz;
 }
 
 #endif // FEATUREIQ_FEATURE_EXTRACTOR_H
